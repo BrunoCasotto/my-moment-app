@@ -1,8 +1,9 @@
 <template>
-  <h1>💖 Hello World!</h1>
-  <p>Welcome to your Electron application.</p>
+  <Home />
 </template>
 
-<script setup>
-console.log('👋 This message is being logged by "App.vue", included via Vite');
+<script setup lang="ts">
+import Home from './pages/Home.page.vue'
 </script>
+
+<style scoped></style>

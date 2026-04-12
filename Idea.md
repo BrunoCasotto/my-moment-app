@@ -1,7 +1,7 @@
 # Organizador de fotos
 
 ### Objetivo:
-Um aplicativo desktop que possibilita organizar uma grande quantidade de fotos desorganizadas, permitindo que automaticamente as fotos sejam identificadas e organizadas para facilitar a busca das fotos pelo ususario.
+Um aplicativo desktop que possibilita organizar uma grande quantidade de fotos desorganizadas, permitindo que automaticamente as fotos sejam identificadas e organizadas para facilitar a busca das fotos pelo usuario.
 
 O layout dessa aplicação deverá ser semelhando ao google photos, onde podemos buscar conjunto de fotos por grupos exemplo: grouped by day, grouped by month, grouped by year.
 
