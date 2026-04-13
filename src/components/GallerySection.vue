@@ -1,20 +1,6 @@
 <script setup lang="ts">
 import PhotoCard from './PhotoCard.vue'
-
-export interface Photo {
-  id: string
-  imageUrl: string
-  imageAlt: string
-  tags: string[]
-  metadata?: {
-    date?: string
-    camera?: string
-    iso?: string
-    aperture?: string
-    focal?: string
-  }
-  height?: 'square' | 'video' | 'tall'
-}
+import type { Photo } from '@/types/photo.type'
 
 export interface Props {
   /** Título da seção (data formatada) */
