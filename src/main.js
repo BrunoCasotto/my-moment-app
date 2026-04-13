@@ -29,18 +29,12 @@ const createWindow = () => {
   mainWindow.webContents.openDevTools();
 };
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
-});
-
 ipcMain.handle('select-folder', async () => {
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ['openDirectory']
   });
 
-  if (canceled) return;
+  if (canceled) return [];
 
   const folderPath = filePaths[0];
   
@@ -56,6 +50,12 @@ ipcMain.handle('select-folder', async () => {
   }));
 
   return images;
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
 });
 
 app.whenReady().then(() => {
