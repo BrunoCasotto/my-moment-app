@@ -5,6 +5,7 @@
   "description": "My Electron application description",
   "main": "main/main.js",
   "private": true,
+  "type": "module",
   "scripts": {
     "vite:dev": "vite",
     "electron:dev": "wait-on http://localhost:5173 && electron . --disable-gpu --no-sandbox",

@@ -1,6 +1,5 @@
-import db from './sqlite.database'
-const fs = require('fs');
 import path from 'node:path';
+import fs from 'node:fs';
 
 export const scanFolder = (filePaths) => {
   try {
@@ -19,6 +18,7 @@ export const scanFolder = (filePaths) => {
 
     return images;
   } catch (error) {
-    return [error]
+    console.log('Error', error)
+    return [];
   }
 }

@@ -82,9 +82,9 @@ const handleSearchChange = (query: string) => {
 }
 
 const handleSelectFolder = async () => {
-  await window.api.scanFolder();
+  const photos = await window.api.scanFolder();
   // photos.value = photoList.map(normalizePhoto)
-  console.log('Fotos encontradas:', photos.value);
+  console.log('Fotos encontradas:', photos);
 };
 </script>
 
