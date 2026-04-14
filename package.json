@@ -10,8 +10,11 @@
     "vite:dev": "vite",
     "electron:dev": "wait-on http://localhost:5173 && electron . --disable-gpu --no-sandbox",
     "dev": "concurrently \"npm run vite:dev\" \"npm run electron:dev\"",
-    "build": "vite build && electron-builder",
-    "postinstall": "electron-builder install-app-deps"
+    "build": "vite build",
+    "postinstall": "electron-builder install-app-deps",
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "npm run build && electron-forge make"
   },
   "keywords": [],
   "author": {
@@ -20,7 +23,13 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@electron-forge/cli": "^7.11.1",
+    "@electron-forge/maker-deb": "^7.11.1",
+    "@electron-forge/maker-rpm": "^7.11.1",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "@electron-forge/maker-zip": "^7.11.1",
     "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
+    "@electron-forge/plugin-fuses": "^7.11.1",
     "@electron/fuses": "^1.8.0",
     "@electron/rebuild": "^3.7.2",
     "@vitejs/plugin-vue": "^6.0.5",
@@ -39,7 +48,36 @@
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
+    "exif-parser": "^0.1.12",
     "sqlite3": "^6.0.1",
     "vue": "^3.5.32"
+  },
+  "config": {
+    "forge": {
+      "packagerConfig": {
+        "asar": true,
+        "executableName": "photo-organizer"
+      },
+      "makers": [
+        {
+          "name": "@electron-forge/maker-squirrel",
+          "config": {
+            "name": "photo_organizer"
+          }
+        },
+        {
+          "name": "@electron-forge/maker-zip",
+          "platforms": ["darwin"]
+        },
+        {
+          "name": "@electron-forge/maker-deb",
+          "config": {
+            "options": {
+              "bin": "photo-organizer"
+            }
+          }
+        }
+      ]
+    }
   }
 }
