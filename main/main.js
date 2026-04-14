@@ -2,7 +2,9 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanFolder } from './scanFolder.js';
-import { photoDb } from './database.js';
+// import { photoDb } from './database.js';
+import { photoRepository } from './repositories/photoRepository.js';
+import { runMigrations } from './db/migrations.js';
 
 // --- EMULAÇÃO DO __dirname (Necessário em ESM) ---
 const __filename = fileURLToPath(import.meta.url);
@@ -27,7 +29,15 @@ function createWindow() {
   win.loadURL('http://localhost:5173');
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(async () => {
+  try {
+    await runMigrations();
+    console.log('Infraestrutura de banco pronta.');
+    createWindow()
+  } catch (error) {
+    console.error('Falha crítica ao iniciar banco:', err);
+  }
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
@@ -46,7 +56,7 @@ ipcMain.handle('select-folder', async () => {
 
   // 2. Salva no banco de dados
   if (images.length > 0) {
-    const savedCount = await photoDb.savePhotos(images);
+    const savedCount = await photoRepository.saveBatch(images)
     console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
   }
 
@@ -55,8 +65,9 @@ ipcMain.handle('select-folder', async () => {
 
 ipcMain.handle('get-previous-images', async () => {
   try {
-    const images = await photoDb.getImages();
-    return images;
+    const files = await photoRepository.findAll();
+    console.log(files)
+    return files
   } catch (error) {
     console.error('Erro no handler get-previous-images:', error);
     return [];
