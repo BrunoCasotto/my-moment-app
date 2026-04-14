@@ -28,20 +28,43 @@ export const photoRepository = {
   },
 
   findPaged(page = 1, pageSize = 20) {
-  return new Promise((resolve, reject) => {
-    const offset = (page - 1) * pageSize;
-    
-    // LIMIT define quantos buscar, OFFSET define a partir de qual registro
-    const query = `
-      SELECT * FROM photos 
-      ORDER BY indexed_at DESC 
-      LIMIT ? OFFSET ?
-    `;
+    return new Promise((resolve, reject) => {
+      // Primeiro busca o total de registros
+      db.get('SELECT COUNT(*) as total FROM photos', [], (err, countResult) => {
+        if (err) {
+          reject(err);
+          return;
+        }
 
-    db.all(query, [pageSize, offset], (err, rows) => {
-      if (err) reject(err);
-      else resolve(rows);
+        const total = countResult.total;
+        const totalPages = Math.ceil(total / pageSize);
+        const offset = (page - 1) * pageSize;
+
+        // Depois busca a página específica
+        const query = `
+          SELECT * FROM photos 
+          ORDER BY indexed_at DESC 
+          LIMIT ? OFFSET ?
+        `;
+
+        db.all(query, [pageSize, offset], (err, rows) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+
+          // Retorna objeto de paginação formatado
+          resolve({
+            data: rows || [],
+            page: Math.max(1, page), // Garante que page >= 1
+            pageSize,
+            total,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1,
+          });
+        });
+      });
     });
-  });
-},
+  },
 };
