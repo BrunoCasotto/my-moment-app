@@ -14,6 +14,16 @@ const migrations = [
       );
     `
   },
+  {
+    id: 2,
+    name: 'create_settings_table',
+    sql: `
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `
+  }
 ];
 
 export const runMigrations = () => {

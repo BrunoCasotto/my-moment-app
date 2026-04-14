@@ -25,5 +25,23 @@ export const photoRepository = {
         db.run("COMMIT", (err) => err ? reject(err) : resolve(photos.length));
       });
     });
-  }
+  },
+
+  findPaged(page = 1, pageSize = 20) {
+  return new Promise((resolve, reject) => {
+    const offset = (page - 1) * pageSize;
+    
+    // LIMIT define quantos buscar, OFFSET define a partir de qual registro
+    const query = `
+      SELECT * FROM photos 
+      ORDER BY indexed_at DESC 
+      LIMIT ? OFFSET ?
+    `;
+
+    db.all(query, [pageSize, offset], (err, rows) => {
+      if (err) reject(err);
+      else resolve(rows);
+    });
+  });
+},
 };

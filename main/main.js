@@ -2,8 +2,8 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanFolder } from './scanFolder.js';
-// import { photoDb } from './database.js';
 import { photoRepository } from './repositories/photoRepository.js';
+import { settingsRepository } from './repositories/settingsRepository.js';
 import { runMigrations } from './db/migrations.js';
 
 // --- EMULAÇÃO DO __dirname (Necessário em ESM) ---
@@ -15,7 +15,7 @@ app.disableHardwareAcceleration();
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1200,
+    width: '1000',
     height: 800,
     webPreferences: {
       // Agora o path.join vai funcionar com o __dirname emulado
@@ -51,7 +51,12 @@ ipcMain.handle('select-folder', async () => {
 
   if (canceled) return [];
 
-  // 1. Varre a pasta (sua lógica atual)
+  const selectedPath = filePaths[0];
+    
+  // Persiste a config
+  await settingsRepository.set('root_folder', selectedPath);
+
+  //varre a pasta
   const images = scanFolder(filePaths);
 
   // 2. Salva no banco de dados
@@ -59,15 +64,14 @@ ipcMain.handle('select-folder', async () => {
     const savedCount = await photoRepository.saveBatch(images)
     console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
   }
-
-  return images;
+    
+  return selectedPath;
 });
 
-ipcMain.handle('get-previous-images', async () => {
+ipcMain.handle('get-previous-images', async (_event, { page, pageSize }) => {
   try {
-    const files = await photoRepository.findAll();
-    console.log(files)
-    return files
+    const files = await photoRepository.findPaged(page, pageSize);
+    return files;
   } catch (error) {
     console.error('Erro no handler get-previous-images:', error);
     return [];

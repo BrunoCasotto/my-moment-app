@@ -6,7 +6,10 @@ declare global {
   interface Window {
     api: {
       scanFolder(): NonSerializedPhoto[];
-      getPreviousImages(): NonSerializedPhoto[]
+      getPreviousImages({
+        pageSize: number,
+        page: number,
+      }): NonSerializedPhoto[]
     };
   }
 }

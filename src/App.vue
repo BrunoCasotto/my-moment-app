@@ -82,13 +82,15 @@ const handleSearchChange = (query: string) => {
 }
 
 const handleSelectFolder = async () => {
-  const photoList = await window.api.scanFolder();
-  photos.value = photoList.map(normalizePhoto)
-  console.log('Fotos encontradas:', photoList);
+  const selectedFolder = await window.api.scanFolder();
+  console.log('Folder', selectedFolder);
 };
 
 onMounted(async () => {
-  const photoList = await window.api.getPreviousImages();
+  const photoList = await window.api.getPreviousImages({
+    pageSize: 20,
+    page: 1
+  });
   console.log('Fotos carregadas:', photoList)
   photos.value = photoList.map(normalizePhoto)
 });
