@@ -15,10 +15,7 @@ app.disableHardwareAcceleration();
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: '1000',
-    height: 800,
     webPreferences: {
-      // Agora o path.join vai funcionar com o __dirname emulado
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,

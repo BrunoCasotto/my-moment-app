@@ -9,15 +9,13 @@ export interface NavItem {
 }
 
 export interface Props {
-  /** Item de navegação ativo */
   activeNav?: string
-  /** Itens customizados de navegação */
   navItems?: NavItem[]
 }
 
 export interface Emits {
   'update:activeNav': [value: string]
-  'upload-photos': []
+  'update:selectedFolder': [value: string]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,6 +33,12 @@ const defaultNavItems: NavItem[] = [
   { id: 'tags', label: 'Tags', icon: 'sell' },
 ]
 
+
+const handleSelectFolder = async () => {
+  const selectedFolder = await window.api.scanFolder()
+  emit('update:selectedFolder', selectedFolder)
+}
+
 const navItems = computed(() => props.navItems || defaultNavItems)
 
 const isNavActive = (itemId: string) => props.activeNav === itemId
@@ -43,9 +47,6 @@ const handleNavClick = (itemId: string) => {
   emit('update:activeNav', itemId)
 }
 
-const handleUploadPhotos = () => {
-  emit('upload-photos')
-}
 </script>
 
 <template>
@@ -87,11 +88,11 @@ const handleUploadPhotos = () => {
     <!-- Upload Photos Button -->
     <div class="mt-auto px-2">
       <button
-        @click="handleUploadPhotos"
+        @click="handleSelectFolder"
         class="w-full py-3 px-4 flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-primary to-primary-container text-white font-semibold text-sm shadow-elevation-1 hover:scale-[1.02] active:scale-95 transition-all"
       >
-        <span class="material-symbols-outlined text-lg"> add_a_photo </span>
-        Upload Photos
+      <span class="material-symbols-outlined text-lg"> add_a_photo </span>
+        Select folder
       </button>
     </div>
   </aside>

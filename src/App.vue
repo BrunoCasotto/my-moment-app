@@ -11,13 +11,11 @@
     <SideNavBar
       :active-nav="activeNav"
       @update:active-nav="handleNavChange"
-      @upload-photos="handleUploadPhotos"
+      @update:selected-folder="onSelectedFolder"
     />
 
     <!-- Main Canvas -->
     <main ref="scrollContainer" class="ml-64 pt-24 px-12 pb-20 min-h-screen">
-      <button class="btn btn-primary" @click="handleSelectFolder">Click Here</button>
-
       <!-- Editorial Header Section -->
       <header class="mb-12 flex items-end justify-between">
         <div>
@@ -29,33 +27,8 @@
           </h1>
         </div>
 
-        <!-- View Mode Toggle -->
-        <div class="flex gap-2">
-          <div class="flex bg-surface-container-low p-1 rounded-full">
-            <button
-              @click="viewMode = 'grid'"
-              :class="[
-                'px-6 py-2 rounded-full text-sm font-semibold transition-all',
-                viewMode === 'grid'
-                  ? 'bg-surface-container-lowest text-on-surface shadow-sm'
-                  : 'text-on-surface-variant hover:text-on-surface',
-              ]"
-            >
-              Grid
-            </button>
-            <button
-              @click="viewMode = 'list'"
-              :class="[
-                'px-6 py-2 rounded-full text-sm font-medium transition-all',
-                viewMode === 'list'
-                  ? 'bg-surface-container-lowest text-on-surface shadow-sm'
-                  : 'text-on-surface-variant hover:text-on-surface',
-              ]"
-            >
-              List
-            </button>
-          </div>
-        </div>
+        <!-- View Mode Toggle UNABLED TEMP-->
+        <ViewModeToggle v-if="false" v-model="viewMode" />
       </header>
 
       <!-- Error Message -->
@@ -110,6 +83,7 @@ import { ref } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
+import ViewModeToggle from './components/ViewModeToggle.vue'
 import { useInfiniteScroll } from './composables/useInfiniteScroll'
 
 // Estado local
@@ -137,18 +111,12 @@ const handleNavChange = (newNav: string) => {
   activeNav.value = newNav
 }
 
-const handleUploadPhotos = () => {
-  console.log('Upload photos clicked')
-}
-
 const handleSearchChange = (query: string) => {
   searchQuery.value = query
 }
 
-const handleSelectFolder = async () => {
-  const selectedFolder = await window.api.scanFolder()
-  console.log('Folder', selectedFolder)
-  // Recarrega as fotos após selecionar pasta
+const onSelectedFolder = async (folder: string) => {
+  console.log('Selected Folder', folder)
   await loadFirstPage()
 }
 </script>
