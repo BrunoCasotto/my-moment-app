@@ -29,13 +29,9 @@ function createWindow() {
   if (!app.isPackaged) {
     win.loadURL('http://localhost:5173');
   } else {
-    // Caminho para o index.html gerado pelo 'npm run build' do Vite
     const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
-    console.log("Buscando HTML em:", indexPath);
     win.loadFile(indexPath);
   }
-
-  // win.loadURL('http://localhost:5173');
 }
 
 app.whenReady().then(async () => {

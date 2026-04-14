@@ -76,21 +76,21 @@ const handleSearchInput = (event: Event) => {
         >
           <span class="material-symbols-outlined"> memory </span>
         </button>
-        <button
+        <!-- <button
           class="p-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors text-slate-500"
         >
           <span class="material-symbols-outlined"> notifications </span>
-        </button>
+        </button> -->
 
         <!-- Profile Avatar -->
-        <button
+        <!-- <button
           class="p-1 ml-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors"
         >
           <div
             class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary-container"
             aria-label="Profile"
           />
-        </button>
+        </button> -->
       </div>
     </div>
   </header>
