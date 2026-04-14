@@ -38,7 +38,7 @@ photo_organizer/
 │
 ├── 📄 package.json (atualizado com deps)
 ├── 📄 tailwind.config.js ✨ (novo)
-├── 📄 postcss.config.js ✨ (novo)
+├── 📄 postcss.config.mjs ✨ (novo)
 ├── 📄 tsconfig.json ✨ (novo)
 ├── 📄 tsconfig.node.json ✨ (novo)
 │

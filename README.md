@@ -54,6 +54,11 @@ cd photo_organizer
 
 2. Instale as dependências:
 ```bash
+//WSL env
+npm install --platform=win32
+npm_config_platform=win32 npm install
+npm run make -- --platform=win32
+
 npm install
 ```
 

@@ -21,7 +21,7 @@ src/
 
 ### ⚙️ Configurações
 - ✅ **Tailwind CSS** com tokens design (tailwind.config.js)
-- ✅ **PostCSS** configurado (postcss.config.js)
+- ✅ **PostCSS** configurado (postcss.config.mjs)
 - ✅ **TypeScript** setup (tsconfig.json)
 - ✅ **Vite** configurado para CSS (vite.renderer.config.mjs)
 

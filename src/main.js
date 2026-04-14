@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, protocol } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 const fs = require('fs');
@@ -11,8 +11,8 @@ if (started) {
 const createWindow = () => {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1000,
+    height: 700,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       webSecurity: false //temporary
@@ -58,11 +58,17 @@ app.on('window-all-closed', () => {
   }
 });
 
+process.on('SIGINT', () => {
+  console.log('Recebido SIGINT. Fechando janelas...');
+  app.quit();
+});
+
+process.on('SIGTERM', () => {
+  app.quit();
+});
+
 app.whenReady().then(() => {
   createWindow();
-
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
