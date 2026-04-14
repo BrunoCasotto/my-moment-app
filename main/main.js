@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanFolder } from './scanFolder.js';
+import { photoDb } from './database.js';
 
 // --- EMULAÇÃO DO __dirname (Necessário em ESM) ---
 const __filename = fileURLToPath(import.meta.url);
@@ -39,5 +40,14 @@ ipcMain.handle('select-folder', async () => {
 
   if (canceled) return [];
 
-  return scanFolder(filePaths)
+  // 1. Varre a pasta (sua lógica atual)
+  const images = scanFolder(filePaths);
+
+  // 2. Salva no banco de dados
+  if (images.length > 0) {
+    const savedCount = await photoDb.savePhotos(images);
+    console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
+  }
+
+  return images;
 });
