@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
@@ -86,6 +86,12 @@ const handleSelectFolder = async () => {
   photos.value = photoList.map(normalizePhoto)
   console.log('Fotos encontradas:', photoList);
 };
+
+onMounted(async () => {
+  const photoList = await window.api.getPreviousImages();
+  console.log('Fotos carregadas:', photoList)
+  photos.value = photoList.map(normalizePhoto)
+});
 </script>
 
 <style scoped></style>

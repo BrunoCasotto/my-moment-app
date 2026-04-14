@@ -10,7 +10,7 @@ class PhotoDatabase {
       if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
 
       const dbPath = path.join(dbDir, 'photos.db');
-      
+
       // O .verbose() ajuda muito no debug
       this.db = new (sqlite3.verbose().Database)(dbPath, (err) => {
         if (err) console.error('Erro ao abrir banco:', err.message);
@@ -62,6 +62,21 @@ class PhotoDatabase {
             resolve(photos.length);
           }
         });
+      });
+    });
+  }
+
+  getImages() {
+    return new Promise((resolve, reject) => {
+      const query = `SELECT id, filepath, filename, size, indexed_at FROM photos ORDER BY indexed_at DESC`;
+
+      this.db.all(query, [], (err, rows) => {
+        if (err) {
+          console.error('Erro ao buscar imagens:', err.message);
+          reject(err);
+        } else {
+          resolve(rows);
+        }
       });
     });
   }

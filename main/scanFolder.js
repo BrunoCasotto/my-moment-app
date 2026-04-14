@@ -16,6 +16,8 @@ export const scanFolder = (filePaths) => {
       // Aqui você futuramente adicionaria o takeDate extraído do EXIF
     }));
 
+    console.log(images)
+
     return images;
   } catch (error) {
     console.log('Error', error)

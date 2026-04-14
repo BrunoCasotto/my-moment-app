@@ -19,7 +19,8 @@ function createWindow() {
       // Agora o path.join vai funcionar com o __dirname emulado
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
-      contextIsolation: true
+      contextIsolation: true,
+      webSecurity: false
     }
   });
 
@@ -51,3 +52,13 @@ ipcMain.handle('select-folder', async () => {
 
   return images;
 });
+
+ipcMain.handle('get-previous-images', async () => {
+  try {
+    const images = await photoDb.getImages();
+    return images;
+  } catch (error) {
+    console.error('Erro no handler get-previous-images:', error);
+    return [];
+  }
+})
