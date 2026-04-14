@@ -48,3 +48,47 @@ body {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: .5; transform: scale(1.1); }
 }
+
+
+@layer components {
+  /* Estilo Base - Seguindo Material Design 3 */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 
+           px-6 py-2.5 rounded-full font-label text-sm font-medium
+           transition-all duration-200 cursor-pointer
+           active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none;
+  }
+
+  /* Botão Primário (Foco em Ação Principal) */
+  .btn-primary {
+    @apply btn bg-primary text-on-primary shadow-elevation-1
+           hover:bg-primary-dim hover:shadow-elevation-2
+           focus:ring-4 focus:ring-primary-container/30;
+  }
+
+  /* Botão Secundário (Geralmente usado para filtros/tags de sucesso) */
+  .btn-secondary {
+    @apply btn bg-secondary text-on-secondary
+           hover:bg-secondary-dim
+           focus:ring-4 focus:ring-secondary-container/30;
+  }
+
+  /* Botão Terciário (Usado para ações de IA ou destaque alternativo) */
+  .btn-tertiary {
+    @apply btn bg-tertiary-container text-on-tertiary-container
+           hover:bg-tertiary-fixed-dim
+           focus:ring-4 focus:ring-tertiary-container/30;
+  }
+
+  /* Botão de Interface (Outline/Minimalista) */
+  .btn-outline {
+    @apply btn border border-outline text-on-surface-variant bg-transparent
+           hover:bg-surface-container-low hover:border-outline-variant;
+  }
+
+  /* Botão "Ghost" (Para itens menos importantes no menu lateral) */
+  .btn-ghost {
+    @apply btn bg-transparent text-on-surface-variant
+           hover:bg-surface-container-high;
+  }
+}

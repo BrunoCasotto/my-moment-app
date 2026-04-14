@@ -9,7 +9,7 @@
     
     <!-- Main Canvas -->
     <main class="ml-64 pt-24 px-12 pb-20 min-h-screen">
-      <button @click="handleSelectFolder">Click Here</button>
+      <button class="btn btn-primary" @click="handleSelectFolder">Click Here</button>
 
       <!-- Editorial Header Section -->
       <header class="mb-12 flex items-end justify-between">
@@ -56,7 +56,7 @@ import { ref } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
-import type { Photo } from '@/types/photo.type'
+import type { Photo } from '@/view/types/photo.type'
 import { normalizePhoto } from './normalizer/photo.normalizer'
 
 // Estado local
@@ -82,8 +82,8 @@ const handleSearchChange = (query: string) => {
 }
 
 const handleSelectFolder = async () => {
-  const photoList = await window.api.scanFolder();
-  photos.value = photoList.map(normalizePhoto)
+  await window.api.scanFolder();
+  // photos.value = photoList.map(normalizePhoto)
   console.log('Fotos encontradas:', photos.value);
 };
 </script>

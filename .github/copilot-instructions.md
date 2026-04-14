@@ -14,7 +14,7 @@ Você é um especialista em desenvolvimento de software full stack, focado em c�
 - **Framework client:** Vue 3 com TypeScript (SFC - Single File Components) sempre que possível.
 - **Sintaxe:** Use obrigatoriamente `<script setup lang="ts">`.
 - **Organizacao:** Sempre coloque o <script setup lang="ts"> após o fechamento de </templates> nos componentes vue
-- **Estilização:** Tailwind CSS.
+- **Estilização:** Tailwind CSS sempre utilizando o padrao de cores configurado em (../tailwind.config.js).
 - **Componentização:** Use o padrão de "Atomic Design" simplificado (atoms/molecules).
 - **Composables:** Extraia qualquer lógica de estado complexa, reatividade compartilhada ou chamadas de API para Composables customizados (ex: `useAuth.ts`, `useProducts.ts`).
 - **Gerenciamento de Estado:** Use Pinia para estados globais, evitando o uso de Vuex (sempre que possível).
