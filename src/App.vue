@@ -56,7 +56,7 @@ import { ref } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
-import type { Photo } from '@/view/types/photo.type'
+import type { Photo } from '@/types/photo.type'
 import { normalizePhoto } from './normalizer/photo.normalizer'
 
 // Estado local

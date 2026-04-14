@@ -6,5 +6,5 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.renderer.config.mjs", "vite.main.config.mjs", "vite.preload.config.mjs"]
+  "include": ["vite.config.mjs"]
 }
