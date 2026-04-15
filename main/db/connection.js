@@ -2,7 +2,7 @@ import sqlite3 from 'sqlite3';
 import path from 'node:path';
 import { app } from 'electron';
 
-const dbPath = path.join(app.getPath('userData'), 'db', 'app.db');
+const dbPath = path.join(app.getPath('userData'), 'app.db');
 
 // Instância única (Singleton)
 const db = new (sqlite3.verbose().Database)(dbPath);

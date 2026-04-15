@@ -1,5 +1,5 @@
 {
-  "name": "my_moments",
+  "name": "my-moments",
   "productName": "My Moments",
   "version": "1.0.0",
   "description": "My Electron application description",
@@ -61,7 +61,7 @@
         {
           "name": "@electron-forge/maker-squirrel",
           "config": {
-            "name": "photo_organizer"
+            "name": "my-moments"
           }
         },
         {
