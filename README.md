@@ -1,4 +1,4 @@
-# Photo Organizer - The Digital Curator
+# My Moments - The Digital Curator
 
 Um aplicativo desktop para organizar uma grande quantidade de fotos de forma inteligente e visual, semelhante ao Google Photos. O aplicativo identifica automaticamente fotos e as agrupa por data (dia, mês, ano) com suporte a tags de IA.
 

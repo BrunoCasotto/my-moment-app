@@ -1,4 +1,4 @@
-# ✅ Setup Completo - Photo Organizer
+# ✅ Setup Completo - My Moments
 
 ## 🎉 O que foi criado
 

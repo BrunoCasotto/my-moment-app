@@ -1,6 +1,6 @@
 {
-  "name": "photo_organizer",
-  "productName": "Photo Organizer",
+  "name": "my_moments",
+  "productName": "My Moments",
   "version": "1.0.0",
   "description": "My Electron application description",
   "main": "main/main.js",
@@ -55,7 +55,7 @@
     "forge": {
       "packagerConfig": {
         "asar": true,
-        "executableName": "photo-organizer"
+        "executableName": "my-moments"
       },
       "makers": [
         {
@@ -72,7 +72,7 @@
           "name": "@electron-forge/maker-deb",
           "config": {
             "options": {
-              "bin": "photo-organizer"
+              "bin": "my-moments"
             }
           }
         }

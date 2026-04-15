@@ -1,10 +1,10 @@
-# 🎨 Photo Organizer - Visual Architecture
+# 🎨My Moments - Visual Architecture
 
 ## 📊 Visão Geral do Projeto
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    APLICAÇÃO PHOTO ORGANIZER                │
+│                    APLICAÇÃO MY MOMENTS               │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼

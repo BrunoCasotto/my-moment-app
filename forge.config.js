@@ -4,7 +4,7 @@ const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 module.exports = {
   packagerConfig: {
     asar: true,
-    executableName: 'photo-organizer'
+    executableName: 'my-moments'
   },
   rebuildConfig: {},
   makers: [
@@ -20,7 +20,7 @@ module.exports = {
       name: '@electron-forge/maker-deb',
       config: {
         options: {
-          bin: 'photo-organizer', // Alinhado com o executableName
+          bin: 'my-moments', // Alinhado com o executableName
         }
       },
     },
