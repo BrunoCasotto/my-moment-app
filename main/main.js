@@ -47,27 +47,38 @@ app.on('window-all-closed', () => {
 
 // Seu IPC Handle
 ipcMain.handle('select-folder', async () => {
-  const { canceled, filePaths } = await dialog.showOpenDialog({
-    properties: ['openDirectory']
-  });
-
-  if (canceled) return [];
-
-  const selectedPath = filePaths[0];
+  try {
     
-  // Persiste a config
-  await settingsRepository.set('root_folder', selectedPath);
-
-  //varre a pasta
-  const images = scanFolder(filePaths);
-
-  // 2. Salva no banco de dados
-  if (images.length > 0) {
-    const savedCount = await photoRepository.saveBatch(images)
-    console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    });
+  
+    if (canceled) return [];
+  
+    const selectedPath = filePaths[0];
+  
+    //varre a pasta
+    const images = scanFolder(filePaths);
+  
+    // Persiste a config
+    const previousPath = await settingsRepository.get('root_folder');
+    if (previousPath !== selectedPath) {
+      // Atualiza a pasta
+      await settingsRepository.set('root_folder', selectedPath);
+      // Reseta a pasta
+      await photoRepository.resetPhotos();
+      // Salva no banco de dados
+      if (images.length > 0) {
+        const savedCount = await photoRepository.saveBatch(images)
+        console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
+      }
+    }
+      
+    return selectedPath;
+  } catch (error) {
+    console.log('selectFolder::Error', error);
+    return '';
   }
-    
-  return selectedPath;
 });
 
 ipcMain.handle('get-previous-images', async (_event, { page, pageSize }) => {

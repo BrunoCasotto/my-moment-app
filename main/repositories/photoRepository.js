@@ -20,7 +20,7 @@ export const photoRepository = {
         `);
 
         photos.forEach(p => stmt.run([p.hash, p.filepath, p.filename, p.size]));
-        
+
         stmt.finalize();
         db.run("COMMIT", (err) => err ? reject(err) : resolve(photos.length));
       });
@@ -67,4 +67,24 @@ export const photoRepository = {
       });
     });
   },
+
+  async resetPhotos() {
+    return new Promise((resolve, reject) => {
+      db.serialize(() => {
+        // 1. Deleta todos os registros
+        db.run('DELETE FROM photos', (err) => {
+          if (err) return reject(err);
+        });
+
+        // 2. Reinicia o contador de ID (opcional, mas mantém tudo limpo)
+        // db.run("DELETE FROM sqlite_sequence WHERE name='photos'");
+
+        // 3. Compacta o arquivo do banco para economizar espaço
+        db.run('VACUUM', (err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+    });
+  }
 };
