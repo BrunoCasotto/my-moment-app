@@ -59,9 +59,10 @@ ipcMain.handle('select-folder', async () => {
   
     //varre a pasta
     const images = scanFolder(filePaths);
-  
+
     // Persiste a config
     const previousPath = await settingsRepository.get('root_folder');
+    console.log('pr', previousPath, selectedPath)
     if (previousPath !== selectedPath) {
       // Atualiza a pasta
       await settingsRepository.set('root_folder', selectedPath);

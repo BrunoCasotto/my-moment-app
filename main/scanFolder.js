@@ -1,24 +1,49 @@
 import path from 'node:path';
 import fs from 'node:fs';
+import exifParser from 'exif-parser';
 
 export const scanFolder = (filePaths) => {
   try {
     const folderPath = filePaths[0];
-  
-    // Varredura básica (recomendo usar uma biblioteca como 'glob' ou 'readdirp' para recursão)
     const files = fs.readdirSync(folderPath);
+
     const images = files.filter(file => 
-      ['.jpg', '.jpeg', '.png', '.webp'].includes(path.extname(file).toLowerCase())
-    ).map(file => ({
-      filename: file,
-      filepath: path.join(folderPath, file),
-      size: fs.statSync(path.join(folderPath, file)).size
-      // Aqui você futuramente adicionaria o takeDate extraído do EXIF
-    }));
+      ['.jpg', '.jpeg'].includes(path.extname(file).toLowerCase())
+    ).map(file => {
+      const fullPath = path.join(folderPath, file);
+      const stats = fs.statSync(fullPath);
+      
+      let takeDate = null;
+
+      try {
+        const buffer = Buffer.alloc(65535);
+        const fd = fs.openSync(fullPath, 'r');
+        fs.readSync(fd, buffer, 0, 65535, 0);
+        fs.closeSync(fd);
+
+        const parser = exifParser.create(buffer);
+        const result = parser.parse();
+        console.log(result)
+
+        if (result.tags && result.tags.DateTimeOriginal) {
+          takeDate = new Date(result.tags.DateTimeOriginal * 1000).toISOString();
+        }
+      } catch (exifError) {
+        takeDate = stats.birthtime.toISOString();
+      }
+
+
+      return {
+        filename: file,
+        filepath: fullPath,
+        size: stats.size,
+        takeDate: takeDate || stats.birthtime.toISOString()
+      };
+    });
 
     return images;
   } catch (error) {
-    console.log('Error', error)
+    console.log('Error scanning folder:', error);
     return [];
   }
 }

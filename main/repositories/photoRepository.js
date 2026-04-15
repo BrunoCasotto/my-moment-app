@@ -15,11 +15,11 @@ export const photoRepository = {
       db.serialize(() => {
         db.run("BEGIN TRANSACTION");
         const stmt = db.prepare(`
-          INSERT OR REPLACE INTO photos (hash, filepath, filename, size) 
-          VALUES (?, ?, ?, ?)
+          INSERT OR REPLACE INTO photos (hash, filepath, filename, size, takeDate) 
+          VALUES (?, ?, ?, ?, ?)
         `);
 
-        photos.forEach(p => stmt.run([p.hash, p.filepath, p.filename, p.size]));
+        photos.forEach(p => stmt.run([p.hash, p.filepath, p.filename, p.size, p.takeDate]));
 
         stmt.finalize();
         db.run("COMMIT", (err) => err ? reject(err) : resolve(photos.length));
@@ -75,9 +75,6 @@ export const photoRepository = {
         db.run('DELETE FROM photos', (err) => {
           if (err) return reject(err);
         });
-
-        // 2. Reinicia o contador de ID (opcional, mas mantém tudo limpo)
-        // db.run("DELETE FROM sqlite_sequence WHERE name='photos'");
 
         // 3. Compacta o arquivo do banco para economizar espaço
         db.run('VACUUM', (err) => {

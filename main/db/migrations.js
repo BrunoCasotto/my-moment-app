@@ -3,24 +3,25 @@ import db from './connection.js';
 const migrations = [
   {
     id: 1,
+    name: 'create_settings_table',
+    sql: `
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `
+  },
+  {
+    id: 3,
     name: 'create_photos_table',
     sql: `
       CREATE TABLE IF NOT EXISTS photos (
         hash TEXT PRIMARY KEY,
         filepath TEXT NOT NULL,
         filename TEXT NOT NULL,
+        takeDate TEXT, -- A coluna que faltava
         size INTEGER,
         indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `
-  },
-  {
-    id: 2,
-    name: 'create_settings_table',
-    sql: `
-      CREATE TABLE IF NOT EXISTS settings (
-        key TEXT PRIMARY KEY,
-        value TEXT NOT NULL
       );
     `
   }
