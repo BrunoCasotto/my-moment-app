@@ -41,7 +41,7 @@ const onReady = async () => {
     console.log('Infraestrutura de banco pronta.');
     createWindow()
   } catch (error) {
-    console.error('Falha crítica ao iniciar banco:', err);
+    console.error('Falha crítica ao iniciar banco:', error);
   }
 }
 
@@ -92,7 +92,7 @@ const onGetPreviousImages = async (_event, { page, pageSize, search, tags } = {}
       search: search || '',
       tags: Array.isArray(tags) ? tags : [],
     });
-    console.log(files);
+
     return files;
   } catch (error) {
     console.error('Erro no handler get-previous-images:', error);
