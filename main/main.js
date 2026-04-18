@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanFolder } from './scanFolder.js';
+import { scanFolder } from './usecases/scanFolder.js';
 import { photoRepository } from './repositories/photoRepository.js';
 import { settingsRepository } from './repositories/settingsRepository.js';
 import { runMigrations } from './db/migrations.js';
@@ -10,7 +10,6 @@ import { runMigrations } from './db/migrations.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Importante desativar antes do ready
 app.disableHardwareAcceleration();
 
 function createWindow() {
@@ -31,7 +30,7 @@ function createWindow() {
   }
 }
 
-app.whenReady().then(async () => {
+const onReady = async () => {
   try {
     await runMigrations();
     console.log('Infraestrutura de banco pronta.');
@@ -39,16 +38,16 @@ app.whenReady().then(async () => {
   } catch (error) {
     console.error('Falha crítica ao iniciar banco:', err);
   }
-});
+}
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+const onWindowAllClosed = () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+}
 
-// Seu IPC Handle
-ipcMain.handle('select-folder', async () => {
+const onSelectFolder = async () => {
   try {
-    
     const { canceled, filePaths } = await dialog.showOpenDialog({
       properties: ['openDirectory']
     });
@@ -57,18 +56,17 @@ ipcMain.handle('select-folder', async () => {
   
     const selectedPath = filePaths[0];
   
-    //varre a pasta
+    //scan the folder
     const images = scanFolder(filePaths);
 
-    // Persiste a config
+    // Persist the config
     const previousPath = await settingsRepository.get('root_folder');
-    console.log('pr', previousPath, selectedPath)
     if (previousPath !== selectedPath) {
-      // Atualiza a pasta
+      // update folder on db
       await settingsRepository.set('root_folder', selectedPath);
-      // Reseta a pasta
+      // clear photos on db (in future change this approach)
       await photoRepository.resetPhotos();
-      // Salva no banco de dados
+      // save new photos on db
       if (images.length > 0) {
         const savedCount = await photoRepository.saveBatch(images)
         console.log(`${savedCount} fotos processadas/atualizadas no banco.`);
@@ -80,9 +78,9 @@ ipcMain.handle('select-folder', async () => {
     console.log('selectFolder::Error', error);
     return '';
   }
-});
+}
 
-ipcMain.handle('get-previous-images', async (_event, { page, pageSize }) => {
+const onGetPreviousImages = async (_event, { page, pageSize }) => {
   try {
     const files = await photoRepository.findPaged(page, pageSize);
     return files;
@@ -90,4 +88,12 @@ ipcMain.handle('get-previous-images', async (_event, { page, pageSize }) => {
     console.error('Erro no handler get-previous-images:', error);
     return [];
   }
-})
+}
+
+app.whenReady().then(onReady);
+
+app.on('window-all-closed', onWindowAllClosed);
+
+ipcMain.handle('select-folder', onSelectFolder);
+
+ipcMain.handle('get-previous-images', onGetPreviousImages)

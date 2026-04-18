@@ -1,6 +1,9 @@
 # Padrões de Desenvolvimento do Projeto
 Para conhecer melhor o projeto leia (../docs/IDEA.md)
 
+## Documentação
+- Sempre que criar uma documentação nova armazene-a em /docs
+
 ## Descrição do projeto
 Um aplicativo desktop que possibilita organizar uma grande quantidade de fotos desorganizadas, permitindo que automaticamente as fotos sejam identificadas e organizadas para facilitar a busca das fotos pelo usuario.
 
