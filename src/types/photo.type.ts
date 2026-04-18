@@ -18,4 +18,5 @@ export interface NonSerializedPhoto {
   filename: string
   filepath: string
   size: number
+  tags?: string
 }

@@ -58,7 +58,6 @@ export class AiScanUsecase {
         images: [base64Image],
         stream: false
       };
-      console.log(`Gerando tags para ${photo.filename}...`);
 
       // Enviar para Ollama
       const response = await fetch(OLLAMA_URL, {
@@ -75,7 +74,7 @@ export class AiScanUsecase {
 
       const result = await response.json();
       const tags = result.response.trim();
-      console.log(`Tags geradas para ${photo.filename}: ${tags}`);
+      console.log(`${photo.filename}: ${tags}`);
       // Validar se são exatamente 5 tags
       const tagArray = tags.split(',').map(t => t.trim());
       if (tagArray.length === 5) {

@@ -23,7 +23,6 @@ export const scanFolder = (filePaths) => {
 
         const parser = exifParser.create(buffer);
         const result = parser.parse();
-        console.log(result)
 
         if (result.tags && result.tags.DateTimeOriginal) {
           takeDate = new Date(result.tags.DateTimeOriginal * 1000).toISOString();
@@ -34,6 +33,7 @@ export const scanFolder = (filePaths) => {
 
 
       return {
+        hash: fullPath,
         filename: file,
         filepath: fullPath,
         size: stats.size,

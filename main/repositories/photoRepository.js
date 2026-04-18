@@ -3,7 +3,7 @@ import db from '../db/connection.js';
 export const photoRepository = {
   findAll() {
     return new Promise((resolve, reject) => {
-      db.all('SELECT * FROM photos ORDER BY indexed_at DESC', [], (err, rows) => {
+      db.all('SELECT * FROM photos ORDER BY takeDate DESC', [], (err, rows) => {
         if (err) reject(err);
         else resolve(rows);
       });
@@ -18,7 +18,7 @@ export const photoRepository = {
           INSERT OR REPLACE INTO photos (hash, filepath, filename, size, takeDate) 
           VALUES (?, ?, ?, ?, ?)
         `);
-
+        
         photos.forEach(p => stmt.run([p.hash, p.filepath, p.filename, p.size, p.takeDate]));
 
         stmt.finalize();
@@ -30,7 +30,7 @@ export const photoRepository = {
   findPaged(page = 1, pageSize = 20) {
     return new Promise((resolve, reject) => {
       // Primeiro busca o total de registros
-      db.get('SELECT COUNT(*) as total FROM photos', [], (err, countResult) => {
+      db.get('SELECT COUNT(*) as total FROM photos WHERE tags IS NOT NULL AND tags != ""', [], (err, countResult) => {
         if (err) {
           reject(err);
           return;
@@ -43,7 +43,7 @@ export const photoRepository = {
         // Depois busca a página específica
         const query = `
           SELECT * FROM photos 
-          ORDER BY indexed_at DESC 
+          ORDER BY takeDate DESC 
           LIMIT ? OFFSET ?
         `;
 
@@ -87,6 +87,7 @@ export const photoRepository = {
 
   updateTags(hash, tags) {
     return new Promise((resolve, reject) => {
+      console.log(`Atualizando tags para hash ${hash}: ${tags}`);
       db.run('UPDATE photos SET tags = ? WHERE hash = ?', [tags, hash], function(err) {
         if (err) reject(err);
         else resolve(this.changes);
