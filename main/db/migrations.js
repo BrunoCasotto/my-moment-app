@@ -31,6 +31,15 @@ const migrations = [
     sql: `
       ALTER TABLE photos ADD COLUMN tags TEXT;
     `
+  },
+  {
+    id: 5,
+    name: 'create_tags_table',
+    sql: `
+      CREATE TABLE IF NOT EXISTS tags (
+        name TEXT PRIMARY KEY
+      );
+    `
   }
 ];
 

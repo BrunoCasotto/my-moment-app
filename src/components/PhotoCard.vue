@@ -1,25 +1,14 @@
 <script setup lang="ts">
+import type { Photo } from '@/types/photo.type'
+
 export interface Props {
-  /** URL da imagem */
-  imageUrl: string
-  /** Texto alternativo para a imagem */
-  imageAlt: string
-  /** Tags de IA associadas à foto */
-  tags: string[]
-  /** Metadados da foto (ex: data, câmera) */
-  metadata?: {
-    date?: string
-    camera?: string
-    iso?: string
-    aperture?: string
-    focal?: string
-    location?: string
-  }
-  /** Altura customizada para cards em destaque */
-  height?: 'square' | 'video' | 'tall'
+  photo: Photo
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const emit = defineEmits<{
+  (e: 'photo-clicked', photo: Photo): void
+}>()
 
 const getHeightClass = (height?: string) => {
   switch (height) {
@@ -31,41 +20,48 @@ const getHeightClass = (height?: string) => {
       return 'aspect-square'
   }
 }
+
+const handleClick = () => {
+  emit('photo-clicked', props.photo)
+}
 </script>
 
 <template>
   <div
-    class="photo-card group relative flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden hover:shadow-elevation-1 transition-all duration-500"
+    class="photo-card group relative flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden hover:shadow-elevation-1 transition-all duration-500 cursor-pointer"
+    @click="handleClick"
+    role="button"
+    :aria-label="`Abrir foto ${props.photo.imageAlt}`"
   >
     <!-- Imagem -->
-    <div class="relative overflow-hidden" :class="getHeightClass(height)">
+    <div class="relative overflow-hidden" :class="getHeightClass(props.photo.height)">
       <img
-        :src="imageUrl"
-        :alt="imageAlt"
+        :src="props.photo.imageUrl"
+        :alt="props.photo.imageAlt"
         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
       />
 
       <!-- Overlay com metadados ao passar hover -->
       <div
-        v-if="metadata"
+        v-if="props.photo.metadata"
         class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-6 flex flex-col justify-end"
       >
         <div class="text-white">
           <p
-            v-if="metadata.camera || metadata.iso"
+            v-if="props.photo.metadata.camera || props.photo.metadata.iso"
             class="text-xs font-label opacity-80 mb-1"
           >
-            {{ metadata.camera || '' }}
+            {{ props.photo.metadata.camera || '' }}
             {{
-              metadata.iso || metadata.aperture || metadata.focal
-                ? `• ${metadata.iso || ''} ${metadata.aperture || ''} ${
-                    metadata.focal || ''
+              props.photo.metadata.iso || props.photo.metadata.aperture || props.photo.metadata.focal
+                ? `• ${props.photo.metadata.iso || ''} ${props.photo.metadata.aperture || ''} ${
+                    props.photo.metadata.focal || ''
                   }`.trim()
                 : ''
             }}
           </p>
           <p class="text-sm font-bold">
-            {{ metadata.date }} • {{ imageAlt }}
+            {{ props.photo.metadata.date || 'Data indisponível' }} • {{ props.photo.imageAlt }}
           </p>
         </div>
       </div>
@@ -74,7 +70,7 @@ const getHeightClass = (height?: string) => {
     <!-- Tags de IA -->
     <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5 z-10">
       <span
-        v-for="tag in tags"
+        v-for="tag in props.photo.tags"
         :key="tag"
         class="px-2 py-0.5 glass-tag text-[9px] font-bold uppercase tracking-wider rounded-md"
       >

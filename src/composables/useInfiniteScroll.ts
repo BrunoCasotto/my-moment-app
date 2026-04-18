@@ -9,6 +9,11 @@ import { LoadingStatus } from '../types/pagination.type'
  * @param pageSize - Tamanho de cada página (default: 20)
  * @returns Estado e handlers para scroll infinito
  */
+interface ScrollFilters {
+  search?: string
+  tags?: string[]
+}
+
 export const useInfiniteScroll = (
   containerRef: Ref<HTMLElement | null>,
   pageSize: number = 20,
@@ -21,6 +26,7 @@ export const useInfiniteScroll = (
   const loadingStatus = ref<LoadingStatus>(LoadingStatus.IDLE)
   const hasNextPage = ref(false)
   const error = ref<string | null>(null)
+  const currentFilters = ref<ScrollFilters>({})
 
   // Computed
   const isLoading = computed(() => loadingStatus.value === LoadingStatus.LOADING)
@@ -30,7 +36,7 @@ export const useInfiniteScroll = (
   /**
    * Carrega próxima página de itens
    */
-  const loadNextPage = async () => {
+  const loadNextPage = async (filters: ScrollFilters = currentFilters.value) => {
     // Se já está carregando, está fim ou erro, ignora
     if (isLoading.value || !hasNextPage.value || error.value) {
       return
@@ -44,6 +50,7 @@ export const useInfiniteScroll = (
       const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: currentPage.value + 1,
         pageSize,
+        ...filters,
       })
 
       // Normaliza as fotos (isso deve ser feito no backend idealmente)
@@ -70,17 +77,19 @@ export const useInfiniteScroll = (
   /**
    * Carrega primeira página (reset)
    */
-  const loadFirstPage = async () => {
+  const loadFirstPage = async (filters: ScrollFilters = {}) => {
     try {
       loadingStatus.value = LoadingStatus.LOADING
       error.value = null
       currentPage.value = 1
       items.value = []
+      currentFilters.value = filters
 
       // Chama a API Electron
       const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: 1,
         pageSize,
+        ...filters,
       })
 
       // Normaliza as fotos

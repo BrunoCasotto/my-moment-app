@@ -10,8 +10,11 @@
 
     <!-- Side Navigation Bar -->
     <SideNavBar
-      :active-nav="activeNav"
-      @update:active-nav="handleNavChange"
+      :tags="availableTags"
+      :selected-tags="selectedTags"
+      :is-loading="isLoading"
+      @update:selected-tags="handleSelectedTags"
+      @apply-filters="handleApplyFilters"
       @update:selected-folder="onSelectedFolder"
     />
 
@@ -28,8 +31,6 @@
           </h1>
         </div>
 
-        <!-- View Mode Toggle UNABLED TEMP-->
-        <ViewModeToggle v-if="false" v-model="viewMode" />
       </header>
 
       <!-- Error Message -->
@@ -40,8 +41,9 @@
 
       <!-- Gallery Sections -->
       <div v-if="!isEmpty">
-        <GallerySection title="All photos" :photos="items" />
+        <GallerySection title="All photos" :photos="items" @photo-clicked="handlePhotoClick" />
       </div>
+      <PhotoModal v-if="selectedPhoto" :photo="selectedPhoto" @close="closePhotoModal" />
 
       <!-- Empty State -->
       <div
@@ -84,13 +86,15 @@ import { ref, onMounted, onUnmounted, watch } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
-import ViewModeToggle from './components/ViewModeToggle.vue'
+import PhotoModal from './components/PhotoModal.vue'
 import { useInfiniteScroll } from './composables/useInfiniteScroll'
+import type { Photo } from './types/photo.type'
 
 // Estado local
 const searchQuery = ref('')
-const activeNav = ref('home')
-const viewMode = ref<'grid' | 'list'>('grid')
+const selectedTags = ref<string[]>([])
+const availableTags = ref<string[]>([])
+const selectedPhoto = ref<Photo | null>(null)
 const isAiTaggingActive = ref(false) // Começar desativado
 const aiScanStatus = ref({ isRunning: false, shouldPause: false })
 
@@ -111,18 +115,45 @@ const {
   loadFirstPage,
 } = useInfiniteScroll(scrollContainer, 20)
 
-// Handlers
-const handleNavChange = (newNav: string) => {
-  activeNav.value = newNav
+const fetchAvailableTags = async () => {
+  try {
+    availableTags.value = await window.electronAPI.getAvailableTags()
+  } catch (error) {
+    console.error('Erro ao buscar tags disponíveis:', error)
+    availableTags.value = []
+  }
 }
 
 const handleSearchChange = (query: string) => {
   searchQuery.value = query
 }
 
+const handleSelectedTags = (tags: string[]) => {
+  selectedTags.value = tags
+}
+
+const handleApplyFilters = async () => {
+  await loadFirstPage({
+    search: searchQuery.value,
+    tags: selectedTags.value,
+  })
+}
+
 const onSelectedFolder = async (folder: string) => {
-  console.log('Selected Folder', folder)
-  await loadFirstPage()
+  if (!folder) return
+  await fetchAvailableTags()
+  await loadFirstPage({
+    search: searchQuery.value,
+    tags: selectedTags.value,
+  })
+}
+
+const handlePhotoClick = (photo: Photo) => {
+  selectedPhoto.value = photo
+}
+
+const closePhotoModal = () => {
+  selectedPhoto.value = null
 }
 
 const updateAiScanStatus = async () => {
@@ -140,20 +171,19 @@ const handleToggleAiTagging = () => {
 
 watch(isAiTaggingActive, async (newValue) => {
   if (newValue) {
-    // Ativar tagging
     await window.electronAPI.aiScan()
   } else {
-    // Pausar tagging
     await window.electronAPI.pauseAiScan()
   }
-  // Atualizar status imediatamente
+
   await updateAiScanStatus()
+  await fetchAvailableTags()
 })
 
 onMounted(() => {
-  // Atualizar status a cada 2 segundos
   statusInterval = setInterval(updateAiScanStatus, 2000)
-  updateAiScanStatus() // Atualizar imediatamente
+  updateAiScanStatus()
+  fetchAvailableTags()
 })
 
 onUnmounted(() => {

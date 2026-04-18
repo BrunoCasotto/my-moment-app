@@ -17,7 +17,14 @@ declare global {
       getPreviousImages(params: {
         page: number
         pageSize: number
+        search?: string
+        tags?: string[]
       }): Promise<PaginatedResponse<NonSerializedPhoto>>
+
+      /**
+       * Obtém a lista de tags disponíveis para filtro
+       */
+      getAvailableTags(): Promise<string[]>
 
       /**
        * Inicia o scan de IA em background

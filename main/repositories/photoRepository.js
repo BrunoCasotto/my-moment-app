@@ -36,9 +36,27 @@ export const photoRepository = {
     });
   },
 
-  findPaged(page = 1, pageSize = 20) {
+  findPaged(page = 1, pageSize = 20, filters = {}) {
     return new Promise((resolve, reject) => {
-      db.get('SELECT COUNT(*) as total FROM photos', [], (err, countResult) => {
+      const { search = '', tags = [] } = filters;
+      const whereClauses = [];
+      const params = [];
+
+      if (search.trim().length > 0) {
+        whereClauses.push('tags LIKE ?');
+        params.push(`%${search.trim()}%`);
+      }
+
+      if (Array.isArray(tags) && tags.length > 0) {
+        const tagClauses = tags.map(() => 'tags LIKE ?');
+        whereClauses.push(`(${tagClauses.join(' OR ')})`);
+        tags.forEach((tag) => params.push(`%${String(tag).trim()}%`));
+      }
+
+      const whereStatement = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+      const countQuery = `SELECT COUNT(*) as total FROM photos ${whereStatement}`;
+
+      db.get(countQuery, params, (err, countResult) => {
         if (err) {
           reject(err);
           return;
@@ -50,11 +68,12 @@ export const photoRepository = {
 
         const query = `
           SELECT * FROM photos 
+          ${whereStatement}
           ORDER BY takeDate DESC 
           LIMIT ? OFFSET ?
         `;
 
-        db.all(query, [pageSize, offset], (err, rows) => {
+        db.all(query, [...params, pageSize, offset], (err, rows) => {
           if (err) {
             reject(err);
             return;

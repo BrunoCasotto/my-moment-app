@@ -1,4 +1,5 @@
 import { photoRepository } from '../repositories/photoRepository.js';
+import { tagsRepository } from '../repositories/tagsRepository.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -27,6 +28,15 @@ export class AiScanUsecase {
         const tags = await this.generateTagsForPhoto(photo);
         if (tags) {
           await photoRepository.updateTags(photo.hash, tags);
+
+          const tagArray = tags
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter((tag) => tag.length > 0);
+
+          if (tagArray.length > 0) {
+            await tagsRepository.saveTags(tagArray);
+          }
         }
       }
     } catch (error) {

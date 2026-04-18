@@ -11,7 +11,16 @@ export interface Props {
   photos: Photo[]
 }
 
+export interface Emits {
+  'photo-clicked': [photo: Photo]
+}
+
 defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+const handlePhotoClick = (photo: Photo) => {
+  emit('photo-clicked', photo)
+}
 </script>
 
 <template>
@@ -35,12 +44,9 @@ defineProps<Props>()
     <div class="editorial-grid">
       <PhotoCard
         v-for="photo in photos"
-        :key="photo.id"
-        :image-url="photo.imageUrl"
-        :image-alt="photo.imageAlt"
-        :tags="photo.tags"
-        :metadata="photo.metadata"
-        :height="photo.height"
+        :key="photo.id || photo.imageUrl"
+        :photo="photo"
+        @photo-clicked="handlePhotoClick"
       />
     </div>
   </section>

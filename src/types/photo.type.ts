@@ -15,8 +15,10 @@ export interface Photo {
 }
 
 export interface NonSerializedPhoto {
+  hash: string
   filename: string
   filepath: string
   size: number
+  takeDate?: string
   tags?: string
 }

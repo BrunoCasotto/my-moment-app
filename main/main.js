@@ -6,12 +6,14 @@ import { photoRepository } from './repositories/photoRepository.js';
 import { settingsRepository } from './repositories/settingsRepository.js';
 import { runMigrations } from './db/migrations.js';
 import { AiScanUsecase } from './usecases/aiScan.js';
+import { GetCurrentTagsUsecase } from './usecases/getCurrentTags.js';
 
 // --- EMULAÇÃO DO __dirname (Necessário em ESM) ---
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const aiScanUsecase = new AiScanUsecase();
+const getCurrentTagsUsecase = new GetCurrentTagsUsecase();
 
 app.disableHardwareAcceleration();
 
@@ -83,12 +85,24 @@ const onSelectFolder = async () => {
   }
 }
 
-const onGetPreviousImages = async (_event, { page, pageSize }) => {
+const onGetPreviousImages = async (_event, { page, pageSize, search, tags } = {}) => {
   try {
-    const files = await photoRepository.findPaged(page, pageSize);
+    const files = await photoRepository.findPaged(page, pageSize, {
+      search: search || '',
+      tags: Array.isArray(tags) ? tags : [],
+    });
     return files;
   } catch (error) {
     console.error('Erro no handler get-previous-images:', error);
+    return [];
+  }
+}
+
+const onGetAvailableTags = async () => {
+  try {
+    return await getCurrentTagsUsecase.execute();
+  } catch (error) {
+    console.error('Erro ao obter tags disponíveis:', error);
     return [];
   }
 }
@@ -105,6 +119,8 @@ app.on('window-all-closed', onWindowAllClosed);
 ipcMain.handle('select-folder', onSelectFolder);
 
 ipcMain.handle('get-previous-images', onGetPreviousImages)
+
+ipcMain.handle('get-available-tags', onGetAvailableTags)
 
 ipcMain.handle('ai-scan', onAiScan)
 
