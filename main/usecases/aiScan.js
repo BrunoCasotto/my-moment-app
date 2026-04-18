@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 
 const OLLAMA_URL = "http://localhost:11434/api/generate";
-const MODEL_NAME = "qwen2.5-coder:7b";
+const MODEL_NAME = "gemma4:e2b";
+const NUMBER_OF_TAGS = 5;
+const PROMPT = `Analise esta imagem como um indexador de fotos profissional. Forneça ${NUMBER_OF_TAGS} substantivos concretos separados por vírgula. Foque em: objetos principais, ambiente, pessoas presentes e cores predominantes. Evite adjetivos como 'bonito' ou 'feliz'.`;
 
 export class AiScanUsecase {
   constructor() {
@@ -47,19 +49,16 @@ export class AiScanUsecase {
 
   async generateTagsForPhoto(photo) {
     try {
-      // Ler o arquivo da foto
       const imageBuffer = fs.readFileSync(photo.filepath);
       const base64Image = imageBuffer.toString('base64');
 
-      // Preparar payload para Ollama
       const payload = {
         model: MODEL_NAME,
-        prompt: "Analise esta imagem e gere exatamente 5 palavras-chave (tags) em português que descrevam o conteúdo principal da foto. Responda apenas com as 5 palavras separadas por vírgula, sem pontuação adicional.",
+        prompt: PROMPT,
         images: [base64Image],
-        stream: false
+        stream: false,
       };
 
-      // Enviar para Ollama
       const response = await fetch(OLLAMA_URL, {
         method: 'POST',
         headers: {
@@ -69,22 +68,22 @@ export class AiScanUsecase {
       });
 
       if (!response.ok) {
-        throw new Error(`Erro na resposta do Ollama: ${response.status}`);
+        throw new Error(`Error in response: ${response.status} ${response.message}`);
       }
 
       const result = await response.json();
       const tags = result.response.trim();
-      console.log(`${photo.filename}: ${tags}`);
-      // Validar se são exatamente 5 tags
+      console.log(`${photo.filepath}: ${tags}`);
+
       const tagArray = tags.split(',').map(t => t.trim());
-      if (tagArray.length === 5) {
+      if (tagArray.length === NUMBER_OF_TAGS) {
         return tags;
       } else {
-        console.warn(`Número incorreto de tags para ${photo.filename}: ${tags}`);
+        console.warn(`Wrong number of tags for ${photo.filename}: ${tags}`);
         return null;
       }
     } catch (error) {
-      console.error(`Erro ao gerar tags para ${photo.filename}:`, error);
+      console.error(`Error while generate tags for ${photo.filename}:`, error);
       return null;
     }
   }
