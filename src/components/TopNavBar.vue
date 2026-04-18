@@ -9,6 +9,7 @@ export interface Props {
 export interface Emits {
   'update:searchQuery': [value: string]
   'toggle-ai-tagging': []
+  'search': []
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -48,8 +49,9 @@ const handleSearchInput = (event: Event) => {
           :value="searchQuery"
           type="text"
           placeholder="Search your memories..."
-          class="w-full bg-surface-container-lowest border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-on-surface-variant"
+          class="w-full bg-surface-container-lowest border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary focus:outline-none transition-all placeholder:text-on-surface-variant"
           @input="handleSearchInput"
+          @keydown.enter="emit('search')"
         />
       </div>
     </div>

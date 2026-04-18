@@ -6,6 +6,7 @@
       :is-ai-tagging-active="isAiTaggingActive"
       @update:search-query="handleSearchChange"
       @toggle-ai-tagging="handleToggleAiTagging"
+      @search="handleSearch"
     />
 
     <!-- Side Navigation Bar -->
@@ -126,6 +127,13 @@ const fetchAvailableTags = async () => {
 
 const handleSearchChange = (query: string) => {
   searchQuery.value = query
+}
+
+const handleSearch = async () => {
+  await loadFirstPage({
+    search: searchQuery.value,
+    tags: [...selectedTags.value],
+  })
 }
 
 const handleSelectedTags = (tags: string[]) => {
