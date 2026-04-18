@@ -40,6 +40,16 @@ const migrations = [
         name TEXT PRIMARY KEY
       );
     `
+  },
+  {
+    id: 6,
+    name: 'normalize_tags_to_lowercase',
+    sql: `
+      CREATE TEMP TABLE temp_tags AS SELECT DISTINCT LOWER(name) as name FROM tags;
+      DELETE FROM tags;
+      INSERT INTO tags (name) SELECT name FROM temp_tags;
+      DROP TABLE temp_tags;
+    `
   }
 ];
 

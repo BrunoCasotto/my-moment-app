@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { scanFolder } from './usecases/scanFolder.js';
 import { photoRepository } from './repositories/photoRepository.js';
 import { settingsRepository } from './repositories/settingsRepository.js';
+import { tagsRepository } from './repositories/tagsRepository.js';
 import { runMigrations } from './db/migrations.js';
 import { AiScanUsecase } from './usecases/aiScan.js';
 import { GetCurrentTagsUsecase } from './usecases/getCurrentTags.js';
@@ -71,6 +72,8 @@ const onSelectFolder = async () => {
       await settingsRepository.set('root_folder', selectedPath);
       // clear photos on db (in future change this approach)
       await photoRepository.resetPhotos();
+      // clear tags on db
+      await tagsRepository.resetPhotos();
       // save new photos on db
       if (images.length > 0) {
         const savedCount = await photoRepository.saveBatch(images)
@@ -87,7 +90,6 @@ const onSelectFolder = async () => {
 
 const onGetPreviousImages = async (_event, { page, pageSize, search, tags } = {}) => {
   try {
-    console.log('Buscando fotos com filtros:', { page, pageSize, search, tags });
     const files = await photoRepository.findPaged(page, pageSize, {
       search: search || '',
       tags: Array.isArray(tags) ? tags : [],

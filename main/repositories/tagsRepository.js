@@ -5,7 +5,7 @@ export const tagsRepository = {
     return new Promise((resolve, reject) => {
       db.all('SELECT name FROM tags ORDER BY name ASC', [], (err, rows) => {
         if (err) reject(err);
-        else resolve(rows.map(row => row.name));
+        else resolve(rows.map(row => row.name.charAt(0).toUpperCase() + row.name.slice(1)));
       });
     });
   },
@@ -21,7 +21,7 @@ export const tagsRepository = {
         const stmt = db.prepare('INSERT OR IGNORE INTO tags (name) VALUES (?)');
 
         tags.forEach((tag) => {
-          const trimmed = String(tag).trim();
+          const trimmed = String(tag).trim().toLowerCase();
           if (trimmed.length > 0) {
             stmt.run(trimmed);
           }
@@ -30,6 +30,12 @@ export const tagsRepository = {
         stmt.finalize();
         db.run('COMMIT', (err) => (err ? reject(err) : resolve(tags.length)));
       });
+    });
+  },
+
+  resetPhotos() {
+    return new Promise((resolve, reject) => {
+      db.run('DELETE FROM tags', (err) => (err ? reject(err) : resolve()));
     });
   },
 };

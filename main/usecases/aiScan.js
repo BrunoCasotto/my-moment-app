@@ -31,7 +31,7 @@ export class AiScanUsecase {
 
           const tagArray = tags
             .split(',')
-            .map((tag) => tag.trim())
+            .map((tag) => tag.trim().toLowerCase())
             .filter((tag) => tag.length > 0);
 
           if (tagArray.length > 0) {
