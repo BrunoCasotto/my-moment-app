@@ -5,6 +5,7 @@ export interface Props {
   tags?: string[]
   selectedTags?: string[]
   isLoading?: boolean
+  ollamaStatus?: { available: boolean; models: string[] }
 }
 
 export interface Emits {
@@ -19,6 +20,7 @@ const emit = defineEmits<Emits>()
 const tags = computed(() => props.tags ?? [])
 const selectedTags = computed(() => props.selectedTags ?? [])
 const isLoading = computed(() => props.isLoading ?? false)
+const ollamaStatus = computed(() => props.ollamaStatus ?? { available: false, models: [] })
 
 const handleSelectFolder = async () => {
   const selectedFolder = await window.electronAPI.scanFolder()
@@ -79,7 +81,13 @@ const hasTags = computed(() => tags.value.length > 0)
         </div>
 
         <div v-else class="text-sm text-on-surface-variant">
-          Nenhuma tag disponível no momento. Execute o AI scan para gerar tags.
+          <template v-if="!ollamaStatus.available">
+            Para gerar tags automaticamente, você precisa instalar e executar o Ollama.
+            <a href="https://ollama.ai" target="_blank" class="text-primary underline">Saiba mais</a>
+          </template>
+          <template v-else>
+            Nenhuma tag disponível no momento. Execute o AI scan para gerar tags.
+          </template>
         </div>
       </div>
     </div>

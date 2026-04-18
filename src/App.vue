@@ -4,9 +4,12 @@
     <TopNavBar
       :search-query="searchQuery"
       :is-ai-tagging-active="isAiTaggingActive"
+      :ollama-status="ollamaStatus"
+      :selected-model="selectedModel"
       @update:search-query="handleSearchChange"
       @toggle-ai-tagging="handleToggleAiTagging"
       @search="handleSearch"
+      @update:selected-model="handleSelectedModel"
     />
 
     <!-- Side Navigation Bar -->
@@ -14,6 +17,7 @@
       :tags="availableTags"
       :selected-tags="selectedTags"
       :is-loading="isLoading"
+      :ollama-status="ollamaStatus"
       @update:selected-tags="handleSelectedTags"
       @apply-filters="handleApplyFilters"
       @update:selected-folder="onSelectedFolder"
@@ -98,6 +102,8 @@ const availableTags = ref<string[]>([])
 const selectedPhoto = ref<Photo | null>(null)
 const isAiTaggingActive = ref(false) // Começar desativado
 const aiScanStatus = ref({ isRunning: false, shouldPause: false })
+const ollamaStatus = ref({ available: false, models: [] })
+const selectedModel = ref('gemma4:e2b')
 
 // Interval para atualizar status
 let statusInterval: number | null = null
@@ -136,8 +142,8 @@ const handleSearch = async () => {
   })
 }
 
-const handleSelectedTags = (tags: string[]) => {
-  selectedTags.value = tags
+const handleSelectedModel = (model: string) => {
+  selectedModel.value = model
 }
 
 const handleApplyFilters = async () => {
@@ -145,6 +151,19 @@ const handleApplyFilters = async () => {
     search: searchQuery.value,
     tags: [...selectedTags.value],
   })
+}
+
+const fetchOllamaStatus = async () => {
+  try {
+    const status = await window.electronAPI.getOllamaStatus()
+    ollamaStatus.value = status
+    if (status.models.length > 0 && !status.models.includes(selectedModel.value)) {
+      selectedModel.value = status.models[0]
+    }
+  } catch (error) {
+    console.error('Erro ao buscar status do Ollama:', error)
+    ollamaStatus.value = { available: false, models: [] }
+  }
 }
 
 const onSelectedFolder = async (folder: string) => {
@@ -179,7 +198,7 @@ const handleToggleAiTagging = () => {
 
 watch(isAiTaggingActive, async (newValue) => {
   if (newValue) {
-    await window.electronAPI.aiScan()
+    await window.electronAPI.aiScan(selectedModel.value)
   } else {
     await window.electronAPI.pauseAiScan()
   }
@@ -192,6 +211,7 @@ onMounted(() => {
   statusInterval = setInterval(updateAiScanStatus, 2000)
   updateAiScanStatus()
   fetchAvailableTags()
+  fetchOllamaStatus()
 })
 
 onUnmounted(() => {

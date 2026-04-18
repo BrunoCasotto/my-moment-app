@@ -111,9 +111,33 @@ const onGetAvailableTags = async () => {
   }
 }
 
+const onGetOllamaStatus = async () => {
+  try {
+    // Verificar se Ollama está rodando
+    const versionResponse = await fetch('http://localhost:11434/api/version');
+    if (!versionResponse.ok) {
+      return { available: false, models: [] };
+    }
+
+    // Listar modelos disponíveis
+    const tagsResponse = await fetch('http://localhost:11434/api/tags');
+    if (!tagsResponse.ok) {
+      return { available: true, models: [] };
+    }
+
+    const tagsData = await tagsResponse.json();
+    const models = tagsData.models ? tagsData.models.map(model => model.name) : [];
+
+    return { available: true, models };
+  } catch (error) {
+    console.error('Erro ao verificar status do Ollama:', error);
+    return { available: false, models: [] };
+  }
+}
+
 //run in background
-const onAiScan = async () => {
-  aiScanUsecase.startScan();
+const onAiScan = async (event, model) => {
+  aiScanUsecase.startScan(model);
 }
 
 app.whenReady().then(onReady);
@@ -125,6 +149,8 @@ ipcMain.handle('select-folder', onSelectFolder);
 ipcMain.handle('get-previous-images', onGetPreviousImages)
 
 ipcMain.handle('get-available-tags', onGetAvailableTags)
+
+ipcMain.handle('get-ollama-status', onGetOllamaStatus)
 
 ipcMain.handle('ai-scan', onAiScan)
 

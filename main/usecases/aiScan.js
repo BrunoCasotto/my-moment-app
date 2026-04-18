@@ -12,12 +12,14 @@ export class AiScanUsecase {
   constructor() {
     this.isRunning = false;
     this.shouldPause = false;
+    this.selectedModel = MODEL_NAME; // default
   }
 
-  async startScan() {
+  async startScan(model = null) {
     if (this.isRunning) return;
     this.isRunning = true;
     this.shouldPause = false;
+    this.selectedModel = model || MODEL_NAME;
 
     try {
       const photos = await photoRepository.findNotTagged();
@@ -63,7 +65,7 @@ export class AiScanUsecase {
       const base64Image = imageBuffer.toString('base64');
 
       const payload = {
-        model: MODEL_NAME,
+        model: this.selectedModel,
         prompt: PROMPT,
         images: [base64Image],
         stream: false,

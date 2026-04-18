@@ -4,17 +4,24 @@ export interface Props {
   searchQuery?: string
   /** Se o tagging AI está ativo */
   isAiTaggingActive?: boolean
+  /** Status do Ollama */
+  ollamaStatus?: { available: boolean; models: string[] }
+  /** Modelo selecionado */
+  selectedModel?: string
 }
 
 export interface Emits {
   'update:searchQuery': [value: string]
   'toggle-ai-tagging': []
   'search': []
+  'update:selectedModel': [value: string]
 }
 
 const props = withDefaults(defineProps<Props>(), {
   searchQuery: '',
   isAiTaggingActive: true,
+  ollamaStatus: () => ({ available: false, models: [] }),
+  selectedModel: 'gemma4:e2b',
 })
 
 const emit = defineEmits<Emits>()
@@ -74,7 +81,20 @@ const handleSearchInput = (event: Event) => {
 
       <!-- Icons -->
       <div class="flex items-center gap-2">
+        <!-- Model Selector -->
+        <select
+          v-if="ollamaStatus.available"
+          :value="selectedModel"
+          @change="emit('update:selectedModel', ($event.target as HTMLSelectElement).value)"
+          class="bg-surface-container-lowest border border-surface-variant rounded-md px-2 py-1 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
+        >
+          <option v-for="model in ollamaStatus.models" :key="model" :value="model">
+            {{ model }}
+          </option>
+        </select>
+
         <button 
+          v-if="ollamaStatus.available"
           class="p-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors text-slate-500"
           @click="emit('toggle-ai-tagging')"
         >
