@@ -5,10 +5,13 @@ import { scanFolder } from './usecases/scanFolder.js';
 import { photoRepository } from './repositories/photoRepository.js';
 import { settingsRepository } from './repositories/settingsRepository.js';
 import { runMigrations } from './db/migrations.js';
+import { AiScanUsecase } from './usecases/aiScan.js';
 
 // --- EMULAÇÃO DO __dirname (Necessário em ESM) ---
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const aiScanUsecase = new AiScanUsecase();
 
 app.disableHardwareAcceleration();
 
@@ -90,6 +93,11 @@ const onGetPreviousImages = async (_event, { page, pageSize }) => {
   }
 }
 
+//run in background
+const onAiScan = async () => {
+  aiScanUsecase.startScan();
+}
+
 app.whenReady().then(onReady);
 
 app.on('window-all-closed', onWindowAllClosed);
@@ -97,3 +105,9 @@ app.on('window-all-closed', onWindowAllClosed);
 ipcMain.handle('select-folder', onSelectFolder);
 
 ipcMain.handle('get-previous-images', onGetPreviousImages)
+
+ipcMain.handle('ai-scan', onAiScan)
+
+ipcMain.handle('get-ai-scan-status', () => aiScanUsecase.getStatus())
+
+ipcMain.handle('pause-ai-scan', () => aiScanUsecase.pauseScan())

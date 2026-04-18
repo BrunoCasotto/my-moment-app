@@ -83,5 +83,14 @@ export const photoRepository = {
         });
       });
     });
+  },
+
+  updateTags(hash, tags) {
+    return new Promise((resolve, reject) => {
+      db.run('UPDATE photos SET tags = ? WHERE hash = ?', [tags, hash], function(err) {
+        if (err) reject(err);
+        else resolve(this.changes);
+      });
+    });
   }
 };

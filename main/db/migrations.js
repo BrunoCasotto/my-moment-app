@@ -24,6 +24,13 @@ const migrations = [
         indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `
+  },
+  {
+    id: 4,
+    name: 'add_tags_column_to_photos',
+    sql: `
+      ALTER TABLE photos ADD COLUMN tags TEXT;
+    `
   }
 ];
 
