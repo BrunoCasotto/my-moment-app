@@ -8,7 +8,7 @@ export const scanFolder = (filePaths) => {
     const files = fs.readdirSync(folderPath);
 
     const images = files.filter(file => 
-      ['.jpg', '.jpeg'].includes(path.extname(file).toLowerCase())
+      ['.jpg', '.jpeg', '.avif'].includes(path.extname(file).toLowerCase())
     ).map(file => {
       const fullPath = path.join(folderPath, file);
       const stats = fs.statSync(fullPath);

@@ -101,11 +101,11 @@ O projeto segue as especificações de design definidas em `docs/DESIGN.md`:
 
 ## 🔜 TODO
 
-- [ ] Integração com banco de dados (better-sqlite3)
+- [x] Integração com banco de dados (better-sqlite3)
 - [ ] Upload de fotos
-- [ ] Processamento e análise de imagens com IA
+- [x] Processamento e análise de imagens com IA
 - [ ] Sistema de tags avançado
-- [ ] Busca e filtros
+- [x] Busca e filtros
 - [ ] Modo escuro (dark mode)
 - [ ] Testes unitários
 

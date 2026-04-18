@@ -1,203 +1,120 @@
-# 🎨My Moments - Visual Architecture
+# Arquitetura & Stack
 
-## 📊 Visão Geral do Projeto
+## Visão geral
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    APLICAÇÃO MY MOMENTS               │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-                        ┌─────────────┐
-                        │  App.vue    │
-                        └──────┬──────┘
-                               │
-                ┌──────────────┼──────────────┐
-                ▼              ▼              ▼
-          ┌──────────┐  ┌─────────────┐  ┌────────────┐
-          │TopNavBar │  │ SideNavBar  │  │Main Canvas │
-          └──────────┘  └─────────────┘  └──────┬─────┘
-                                                 │
-                                    ┌────────────┤
-                                    ▼            ▼
-                            ┌──────────────────────────┐
-                            │  GallerySection[]        │
-                            │  (agrupado por data)     │
-                            └────────┬─────────────────┘
-                                     │
-                                     ▼
-                            ┌──────────────┐
-                            │ PhotoCard[]  │
-                            └──────────────┘
-```
+A aplicação é uma desktop app Electron com camada de frontend Vue 3 e persistência SQLite.
+Ela usa uma arquitetura separada em três camadas:
 
-## 🏗️ Estrutura de Ficheiros
+- `main` (Electron process): migrações de banco, scan de pastas, IA e IPC.
+- `preload` (Bridge): expõe a API segura `window.electronAPI` ao renderer.
+- `renderer` (Vue 3): interface, estado e interação do usuário.
+
+## Stack técnica
+
+- Electron
+- Vue 3 com `<script setup lang="ts">`
+- Tailwind CSS para tokens de design
+- SQLite via `sqlite3`
+- Ollama via `http://localhost:11434`
+- Node.js para IO de arquivos e parsing EXIF
+
+## Estrutura de camadas
 
 ```
-photo_organizer/
-│
-├── 📄 package.json (atualizado com deps)
-├── 📄 tailwind.config.js ✨ (novo)
-├── 📄 postcss.config.mjs ✨ (novo)
-├── 📄 tsconfig.json ✨ (novo)
-├── 📄 tsconfig.node.json ✨ (novo)
-│
-├── 📁 src/
-│   ├── 📄 App.vue (atualizado)
-│   ├── 📄 main.js
-│   ├── 📄 renderer.js (atualizado)
-│   ├── 📄 preload.js
-│   ├── 📄 index.css (atualizado)
-│   ├── 📄 vite-env.d.ts ✨ (novo)
-│   │
-│   ├── 📁 components/ ✨ (novo)
-│   │   ├── 📄 PhotoCard.vue (atômico)
-│   │   ├── 📄 FilterChip.vue (atômico)
-│   │   ├── 📄 TopNavBar.vue (molecular)
-│   │   ├── 📄 SideNavBar.vue (molecular)
-│   │   └── 📄 GallerySection.vue (molecular)
-│   │
-│   └── 📁 pages/ ✨ (novo)
-│       └── 📄 Home.page.vue (container)
-│
-├── 📁 docs/
-│   ├── 📄 DESIGN.md (existente)
-│   ├── 📄 example.html (existente)
-│   └── 📄 COMPONENTS.md ✨ (novo)
-│
-├── 📄 README.md (atualizado)
-├── 📄 DEVELOPMENT.md ✨ (novo)
-└── 📄 SETUP_COMPLETE.md ✨ (novo)
+Electron Main
+├─ db/connection.js
+├─ db/migrations.js
+├─ repositories/
+│  ├─ photoRepository.js
+│  └─ tagsRepository.js
+├─ usecases/
+│  ├─ scanFolder.js
+│  └─ aiScan.js
+└─ preload.js
+
+Renderer
+├─ src/App.vue
+├─ src/components/
+└─ src/composables/useInfiniteScroll.ts
 ```
 
-## 🎯 Fluxo de Dados
+## Comunicação entre camadas
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    STATE MANAGEMENT                          │
-│  (Toda em Home.page.vue - será movida para Pinia depois)     │
-│                                                              │
-│  - searchQuery (ref)                                        │
-│  - activeNav (ref)                                          │
-│  - viewMode (ref: 'grid' | 'list')                          │
-│  - isAiTaggingActive (ref)                                  │
-│  - septemberPhotos (mock data)                              │
-│  - septemberCityPhotos (mock data)                          │
-└──────────────────────────────────────────────────────────────┘
-                            │
-            ┌───────────────┼───────────────┐
-            │               │               │
-            ▼               ▼               ▼
-      TopNavBar        SideNavBar      GallerySection
-         (props)         (props)           (props)
-            │               │               │
-      handleSearch    handleNavChange   PhotoCard
-            │               │
-     @update:search  @upload-photos
-                    @update:activeNav
-```
+- `main` não importa arquivos do `renderer`.
+- `renderer` não importa arquivos do `main` diretamente.
+- As chamadas usam `ipcRenderer.invoke` em `preload.js` e `ipcMain.handle` em `main/main.js`.
 
-## 🎨 Design System - Token Map
+### `window.electronAPI`
 
-```
-CORES PRIMÁRIAS
-├── primary: #0058bc (Azul)
-├── secondary: #006a2b (Verde)
-└── tertiary: #b41a14 (Vermelho - destructive)
+- `scanFolder()`
+- `getPreviousImages(params)`
+- `getAvailableTags()`
+- `getOllamaStatus()`
+- `aiScan(model)`
+- `getAiScanStatus()`
+- `pauseAiScan()`
 
-SURFÍCIES (Layering)
-├── surface: #f5f6f7 (base)
-├── surface-container-lowest: #ffffff (cards)
-├── surface-container-low: #eff1f2 (sidebar)
-├── surface-container-high: #e0e3e4 (borders/hover)
-│
-│ (mais 8 variações de superfície)
+## Banco de dados
 
-ESTADOS DE TEXTO
-├── on-surface: #2c2f30 (principal)
-├── on-surface-variant: #595c5d (secundário)
-└── on-primary: #f0f2ff (em backgrounds escuros)
+O banco é um arquivo local SQLite em `app.getPath('userData')/app.db`.
+O `db/connection.js` ativa:
 
-EFEITOS ESPECIAIS
-├── surface-tint: #0058bc
-├── glass-tag: rgba(255,255,255,0.2) + backdrop-blur
-└── shadow-elevation-1: 0 8px 32px rgba(0,0,0,0.04)
+- `PRAGMA journal_mode = WAL`
+- `PRAGMA foreign_keys = ON`
+
+### Esquema principal
+
+```sql
+CREATE TABLE IF NOT EXISTS photos (
+  hash TEXT PRIMARY KEY,
+  filepath TEXT NOT NULL,
+  filename TEXT NOT NULL,
+  takeDate TEXT,
+  size INTEGER,
+  indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  tags TEXT
+);
+
+CREATE TABLE IF NOT EXISTS tags (
+  name TEXT PRIMARY KEY
+);
 ```
 
-## 🔄 Component Lifecycle
+### Repositórios
 
-```
-┌─ Home.page.vue (Container)
-│  │
-│  ├─ Setup State
-│  │  ├─ searchQuery (ref)
-│  │  ├─ activeNav (ref)
-│  │  └─ viewMode (ref)
-│  │
-│  ├─ Define Handlers
-│  │  ├─ handleNavChange()
-│  │  ├─ handleUploadPhotos()
-│  │  └─ handleSearchChange()
-│  │
-│  └─ Render
-│     ├─ TopNavBar (props: searchQuery, isAiTaggingActive)
-│     ├─ SideNavBar (props: activeNav, navItems)
-│     └─ Main Canvas
-│        ├─ Header Section (Editorial)
-│        ├─ GallerySection #1
-│        │  └─ PhotoCard[] (4 items)
-│        └─ GallerySection #2
-│           └─ PhotoCard[] (2 items)
-```
+- `photoRepository.saveBatch(photos)`: insere ou substitui fotos em transação.
+- `photoRepository.findPaged(page, pageSize, filters)`: busca paginada com filtros `search` e `tags`.
+- `photoRepository.updateTags(hash, tags)`: grava tags no registro da foto.
+- `tagsRepository.saveTags(tags)`: insere tags únicas em lowercase.
 
-## 📱 Responsividade
+## Integração Ollama
 
-```
-Mobile (< 768px)
-├─ SideNavBar: mudar para modal/collapse
-├─ TopNavBar: reduzir padding
-├─ GallerySection: 2 colunas
-└─ PhotoCard: aspect-square sempre
+- `main/main.js` expõe `getOllamaStatus` e `ai-scan`.
+- `getOllamaStatus` consulta endpoints Ollama:
+  - `/api/version`
+  - `/api/tags`
+- `aiScan(model)` inicia scan em background usando o modelo selecionado.
 
-Tablet (768px - 1200px)
-├─ SideNavBar: width-48
-├─ GallerySection: 3-4 colunas
-└─ PhotoCard: grid-auto-fill
+## Diagrama de arquitetura
 
-Desktop (> 1200px)
-├─ SideNavBar: width-64
-├─ Editorial Grid: 4-5 colunas
-└─ PhotoCard: grid com 3n span rows
+```text
+[Renderer Vue3] --ipc--> [Preload bridge] --ipc--> [Electron Main]
+        │                                        │
+        │                                        ├─ SQLite database
+        │                                        ├─ Folder scan / EXIF
+        │                                        └─ Ollama API
+        │
+        └─ UI components / state / filters
 ```
 
-## ✨ Funcionalidades Implementadas
+## Regras de design técnico
 
-```
-✅ Visuais / Layout
-  ├─ Grid editorial assimétrico
-  ├─ Cards com efeito hover & scale
-  ├─ Glassmorphism (frosted glass navbar)
-  ├─ Gradient buttons
-  ├─ Tags overlay com blur
-  └─ Sombras suaves
+- Vue 3 deve usar `script setup` e TypeScript.
+- Componentes da camada de view não importam código de domínio ou infraestrutura.
+- Lógica de persistência fica em `main/repositories`.
+- API de IA e scan de arquivos fica em `main/usecases`.
+- Estilos usam tokens Tailwind definidos em `tailwind.config.js`.
 
-✅ Interatividade
-  ├─ Toggle Grid/List view
-  ├─ Hover effects (escalas, blur)
-  ├─ Focus rings acessíveis
-  ├─ Search input (conectado a state)
-  ├─ Nav active state highlighting
-  └─ Upload button ready
-
-✅ Acessibilidade
-  ├─ aria-label em botões
-  ├─ Contraste WCAG AA
-  ├─ Navegação por teclado
-  ├─ Focus visible rings
-  └─ Semantic HTML
-
-✅ Performance
-  ├─ Componentes pequenos e focados
   ├─ Sem re-renders desnecessários
   ├─ CSS otimizado (Tailwind)
   ├─ Imagens lazy-load ready

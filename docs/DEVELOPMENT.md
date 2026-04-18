@@ -1,130 +1,98 @@
-# Guia Rápido de Desenvolvimento
+# Guia de Desenvolvimento
 
-## 🚀 Iniciando
+## Setup
 
-### Primeiro setup
 ```bash
 npm install
-npm start
+npm run dev
+npm run build
 ```
 
-O aplicativo abrirá em modo desenvolvimento com DevTools habilitado.
+A pilha do projeto é:
 
-### Estrutura de pastas criada
+- Vue 3 com TypeScript
+- Tailwind CSS
+- Electron
+- SQLite via `sqlite3`
+- Ollama para geração de tags
+
+## Estrutura principal
+
 ```
-✅ src/components/       # Componentes reutilizáveis
-✅ src/pages/            # Páginas (Home.page.vue)
-✅ src/index.css         # Estilos com Tailwind
-✅ tailwind.config.js    # Configuração com tokens de design
-✅ tsconfig.json         # Suporte TypeScript
-```
+main/
+  main.js
+  preload.js
+  db/
+    connection.js
+    migrations.js
+  repositories/
+    photoRepository.js
+    tagsRepository.js
+  usecases/
+    scanFolder.js
+    aiScan.js
 
-## 📝 Criando Novos Componentes
-
-### Template Básico para Componente Atômico
-```vue
-<script setup lang="ts">
-export interface Props {
-  // Defina suas props aqui
-  label: string
-}
-
-defineProps<Props>()
-</script>
-
-<template>
-  <div class="bg-surface-container-lowest rounded-xl p-4">
-    <!-- Conteúdo -->
-  </div>
-</template>
-```
-
-### Usando TypeScript com Emits
-```vue
-<script setup lang="ts">
-export interface Emits {
-  'action-clicked': [data: string]
-}
-
-const emit = defineEmits<Emits>()
-
-const handleClick = () => {
-  emit('action-clicked', 'some-data')
-}
-</script>
+src/
+  App.vue
+  renderer.js
+  components/
+  composables/
+  types/
 ```
 
-## 🎨 Paleta de Cores Disponíveis
+## Convenções do projeto
 
-Todas as cores estão em `tailwind.config.js`:
+- Use `<script setup lang="ts">` em todos os componentes Vue.
+- Separe as responsabilidades:
+  - `main/` para infraestrutura e lógica do Electron.
+  - `src/` para UI e estado.
+  - `main/repositories` para persistência.
+  - `main/usecases` para regras de domínio.
+- Não importe `main` diretamente em `src`.
+- Use a API exposta em `preload.js` para comunicação entre renderer e main.
+- Prefira tokens Tailwind em vez de valores de cor fixos.
 
-**Primárias:**
-- `text-primary` - Azul #0058bc
-- `bg-surface` - Off-white #f5f6f7
-- `text-on-surface` - Cinza escuro #2c2f30
+## Comunicação Renderer ↔ Main
 
-**Secundárias:**
-- `bg-secondary-container` - Verde claro
-- `bg-tertiary` - Vermelho (destructive actions)
+#### `preload.js`
 
-**Superfícies:**
-- `bg-surface-container-lowest` - Branca (cards)
-- `bg-surface-container-low` - Cinza clara (sidebar)
-- `bg-surface-container-high` - Cinza media (borders)
+Expõe os métodos:
 
-## ✅ Checklist de Boas Práticas
+- `scanFolder()`
+- `getPreviousImages(params)`
+- `getAvailableTags()`
+- `getOllamaStatus()`
+- `aiScan(model)`
+- `getAiScanStatus()`
+- `pauseAiScan()`
 
-Ao criar componentes:
+#### `main/main.js`
 
-- [ ] Use `<script setup lang="ts">` 
-- [ ] Defina interfaces para Props
-- [ ] Defina interfaces para Emits
-- [ ] Use apenas tokens de cor (sem hardcode)
-- [ ] Adicione aria-labels em interativos
-- [ ] Documente as Props com comentários JSDoc
-- [ ] Considere responsividade
-- [ ] Teste hover/focus states
+Define handlers IPC com `ipcMain.handle`.
 
-## 🔍 Tipography
+## Padrões de dados
 
-**Headlines (Plus Jakarta Sans):**
-- `font-headline text-5xl font-extrabold` - Display
-- `font-headline text-2xl font-bold` - Headlines
+- Persistência local em SQLite.
+- `photos` armazena `hash`, `filepath`, `filename`, `takeDate`, `size`, `tags`.
+- `tags` armazena `name` em lowercase.
+- `photoRepository.findPaged()` implementa filtragem por `search` e `tags` usando `LIKE`.
 
-**Body (Inter):**
-- `font-body text-sm` - Body text
-- `font-label text-xs` - Labels e metadata
+## Deploy e build
 
-## 🎯 Próximo Passo: Upload de Fotos
+- `npm run build`: gera artefatos de produção via Vite.
+- `npm run dev`: inicia o servidor de desenvolvimento e o Electron.
 
-O handler `@upload-photos` em SideNavBar está pronto para integração:
+## Desenvolvimento rápido
 
-```vue
-const handleUploadPhotos = () => {
-  // TODO: Implementar seleção de arquivo
-  // TODO: Validar extensão (jpg, png, webp, heic)
-  // TODO: Enviar para backend
-  console.log('Upload photos clicked')
-}
-```
+1. Verificar port 5173 livre para o Vite.
+2. Atualizar `tailwind.config.js` apenas quando precisar de novos tokens.
+3. Manter componentes pequenos e reativos.
+4. Usar `useInfiniteScroll.ts` para paginação.
 
-## 🐛 Troubleshooting
+## Boas práticas
 
-**Tailwind não está aplicando:**
-- Verifique se `import './index.css'` está em `renderer.js`
-- Limpe a pasta `.vite/` e reinicie
+- Evite lógica de negócio em componentes.
+- Centralize carregamento de dados no `App.vue` ou em composables.
+- Use `defineProps` e `defineEmits` com tipos explícitos.
+- Garanta foco visível e acessibilidade em elementos interativos.
 
-**TypeScript não reconhece tipos:**
-- Verifique se `tsconfig.json` está configurado
-- Reinicie o servidor
-
-**Dark mode não funciona:**
-- Configure manualmente adicionando `dark:` classes
-- Implementação completa de dark mode será feita depois
-
-## 📚 Recursos Úteis
-
-- [Tailwind CSS Docs](https://tailwindcss.com/docs)
-- [Vue 3 Docs](https://vuejs.org/)
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
-- [Electron Docs](https://www.electronjs.org/docs)
