@@ -9,6 +9,8 @@ declare global {
        */
       scanFolder(): Promise<string>
 
+      getOllamaStatus(): Promise<{ available: boolean; models: string[] }>
+
       /**
        * Obtém imagens anteriormente indexadas com paginação
        * @param params Objeto com page e pageSize
