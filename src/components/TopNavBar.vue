@@ -8,6 +8,7 @@ export interface Props {
 
 export interface Emits {
   'update:searchQuery': [value: string]
+  'toggle-ai-tagging': []
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -71,7 +72,10 @@ const handleSearchInput = (event: Event) => {
 
       <!-- Icons -->
       <div class="flex items-center gap-2">
-        <button class="p-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors text-slate-500">
+        <button 
+          class="p-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors text-slate-500"
+          @click="emit('toggle-ai-tagging')"
+        >
           <span class="material-symbols-outlined"> memory </span>
         </button>
       </div>

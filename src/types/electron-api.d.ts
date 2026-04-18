@@ -3,7 +3,7 @@ import type { NonSerializedPhoto } from '@/types/photo.type'
 
 declare global {
   interface Window {
-    api: {
+    electronAPI: {
       /**
        * Escaneia uma pasta e retorna imagens encontradas
        */
@@ -18,6 +18,21 @@ declare global {
         page: number
         pageSize: number
       }): Promise<PaginatedResponse<NonSerializedPhoto>>
+
+      /**
+       * Inicia o scan de IA em background
+       */
+      aiScan(): Promise<void>
+
+      /**
+       * Obtém o status do scan de IA
+       */
+      getAiScanStatus(): Promise<{ isRunning: boolean; shouldPause: boolean }>
+
+      /**
+       * Pausa o scan de IA
+       */
+      pauseAiScan(): Promise<void>
     }
   }
 }

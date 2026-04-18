@@ -31,7 +31,7 @@ O sistema de scroll infinito foi implementado com:
                  │
                  ▼
     ┌────────────────────────────┐
-    │ window.api                 │
+    │ window.electronAPI                 │
     │ .getPreviousImages()       │
     │   (Electron IPC)           │
     └────────┬───────────────────┘
@@ -56,7 +56,7 @@ O sistema de scroll infinito foi implementado com:
 ```javascript
 useInfiniteScroll(pageSize: 20)
   ├─ loadFirstPage()
-  │  ├─ window.api.getPreviousImages({ page: 1, pageSize: 20 })
+  │  ├─ window.electronAPI.getPreviousImages({ page: 1, pageSize: 20 })
   │  ├─ recebe PaginatedResponse<Photo>
   │  ├─ atualiza items, total, totalPages, hasNextPage
   │  └─ setup Intersection Observer
@@ -70,7 +70,7 @@ user scrolls to bottom
   ├─ Intersection Observer dispara
   ├─ handleIntersection() detecta sentinel
   ├─ loadNextPage()
-  │  ├─ window.api.getPreviousImages({ page: 2, pageSize: 20 })
+  │  ├─ window.electronAPI.getPreviousImages({ page: 2, pageSize: 20 })
   │  ├─ recebe PaginatedResponse<Photo>
   │  ├─ concatena items.push(...novasPhotos)
   │  ├─ atualiza currentPage, hasNextPage
@@ -272,7 +272,7 @@ LIMIT 20 OFFSET 0  -- para dados
 ```
 App.vue (Renderer)
   │
-  └─ window.api.getPreviousImages({ page: 2, pageSize: 20 })
+  └─ window.electronAPI.getPreviousImages({ page: 2, pageSize: 20 })
      └─ Electron Bridge (preload.js)
         └─ ipcMain.handle('get-previous-images', async)
            └─ photoRepository.findPaged(2, 20)

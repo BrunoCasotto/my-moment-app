@@ -77,7 +77,7 @@ findPaged(page = 1, pageSize = 20) {
 ```
 
 ### 5. **Tipagem Electron API** (`src/types/electron-api.d.ts`)
-- Tipagem para `window.api.getPreviousImages()`
+- Tipagem para `window.electronAPI.getPreviousImages()`
 - Retorna `PaginatedResponse<NonSerializedPhoto>`
 
 ```typescript
@@ -107,7 +107,7 @@ declare global {
 App monta
   ├─ useInfiniteScroll(container, 20)
   ├─ loadFirstPage()
-  │  ├─ window.api.getPreviousImages({ page: 1, pageSize: 20 })
+  │  ├─ window.electronAPI.getPreviousImages({ page: 1, pageSize: 20 })
   │  ├─ Recebe PaginatedResponse
   │  ├─ items = [20 fotos]
   │  ├─ total = 245
@@ -122,7 +122,7 @@ Usuario scrolls
   ├─ Intersection Observer dispara
   ├─ handleIntersection()
   ├─ loadNextPage() se hasNextPage && !isLoading
-  ├─ window.api.getPreviousImages({ page: 2, pageSize: 20 })
+  ├─ window.electronAPI.getPreviousImages({ page: 2, pageSize: 20 })
   ├─ items.push(...20 fotos)
   ├─ currentPage = 2
   └─ Renderiza novas fotos

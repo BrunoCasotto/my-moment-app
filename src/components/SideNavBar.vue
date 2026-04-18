@@ -35,7 +35,7 @@ const defaultNavItems: NavItem[] = [
 
 
 const handleSelectFolder = async () => {
-  const selectedFolder = await window.api.scanFolder()
+  const selectedFolder = await window.electronAPI.scanFolder()
   emit('update:selectedFolder', selectedFolder)
 }
 

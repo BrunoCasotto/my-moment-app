@@ -41,7 +41,7 @@ export const useInfiniteScroll = (
       error.value = null
 
       // Chama a API Electron
-      const response: PaginatedResponse<any> = await window.api.getPreviousImages({
+      const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: currentPage.value + 1,
         pageSize,
       })
@@ -78,7 +78,7 @@ export const useInfiniteScroll = (
       items.value = []
 
       // Chama a API Electron
-      const response: PaginatedResponse<any> = await window.api.getPreviousImages({
+      const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: 1,
         pageSize,
       })

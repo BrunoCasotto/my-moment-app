@@ -5,6 +5,7 @@
       :search-query="searchQuery"
       :is-ai-tagging-active="isAiTaggingActive"
       @update:search-query="handleSearchChange"
+      @toggle-ai-tagging="handleToggleAiTagging"
     />
 
     <!-- Side Navigation Bar -->
@@ -79,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import TopNavBar from './components/TopNavBar.vue'
 import SideNavBar from './components/SideNavBar.vue'
 import GallerySection from './components/GallerySection.vue'
@@ -90,7 +91,11 @@ import { useInfiniteScroll } from './composables/useInfiniteScroll'
 const searchQuery = ref('')
 const activeNav = ref('home')
 const viewMode = ref<'grid' | 'list'>('grid')
-const isAiTaggingActive = ref(true)
+const isAiTaggingActive = ref(false) // Começar desativado
+const aiScanStatus = ref({ isRunning: false, shouldPause: false })
+
+// Interval para atualizar status
+let statusInterval: number | null = null
 
 // Ref do container para scroll infinito
 const scrollContainer = ref<HTMLElement | null>(null)
@@ -119,6 +124,43 @@ const onSelectedFolder = async (folder: string) => {
   console.log('Selected Folder', folder)
   await loadFirstPage()
 }
+
+const updateAiScanStatus = async () => {
+  try {
+    const status = await window.electronAPI.getAiScanStatus()
+    aiScanStatus.value = status
+  } catch (error) {
+    console.error('Erro ao obter status do AI scan:', error)
+  }
+}
+
+const handleToggleAiTagging = () => {
+  isAiTaggingActive.value = !isAiTaggingActive.value
+}
+
+watch(isAiTaggingActive, async (newValue) => {
+  if (newValue) {
+    // Ativar tagging
+    await window.electronAPI.aiScan()
+  } else {
+    // Pausar tagging
+    await window.electronAPI.pauseAiScan()
+  }
+  // Atualizar status imediatamente
+  await updateAiScanStatus()
+})
+
+onMounted(() => {
+  // Atualizar status a cada 2 segundos
+  statusInterval = setInterval(updateAiScanStatus, 2000)
+  updateAiScanStatus() // Atualizar imediatamente
+})
+
+onUnmounted(() => {
+  if (statusInterval) {
+    clearInterval(statusInterval)
+  }
+})
 </script>
 
 <style scoped></style>

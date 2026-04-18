@@ -47,7 +47,7 @@
 ┃  │ │  └─ chama loadNextPage() internamente          │  ┃
 ┃  │ ├─ loadNextPage()                                │  ┃
 ┃  │ │  ├─ status = LOADING                           │  ┃
-┃  │ │  ├─ await window.api.getPreviousImages()       │  ┃
+┃  │ │  ├─ await window.electronAPI.getPreviousImages()       │  ┃
 ┃  │ │  ├─ items.push(...novasPhotos)                 │  ┃
 ┃  │ │  ├─ atualiza total, totalPages, hasNextPage    │  ┃
 ┃  │ │  └─ status = SUCCESS ou ERROR                  │  ┃
@@ -65,10 +65,10 @@
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━┴━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃           ELECTRON BRIDGE LAYER (IPC)                     ┃
 ┃  ┌─────────────────────────────────────────────────┐     ┃
-┃  │ window.api.getPreviousImages({ page, pageSize })│     ┃
+┃  │ window.electronAPI.getPreviousImages({ page, pageSize })│     ┃
 ┃  │            ↓                                     │     ┃
 ┃  │ src/preload.js                                  │     ┃
-┃  │ - Define window.api com ipcRenderer              │     ┃
+┃  │ - Define window.electronAPI com ipcRenderer              │     ┃
 ┃  │            ↓                                     │     ┃
 ┃  │ main/main.js                                    │     ┃
 ┃  │ ipcMain.handle('get-previous-images', ...)      │     ┃
@@ -125,7 +125,7 @@
 │   ├─ setLoadingStatus = LOADING
 │   ├─ items = []
 │   ├─ currentPage = 1
-│   └─ await window.api.getPreviousImages({ page: 1, pageSize: 20 })
+│   └─ await window.electronAPI.getPreviousImages({ page: 1, pageSize: 20 })
 │
 ├─► API response arrives
 │   ├─ {
@@ -164,7 +164,7 @@
 ├─► loadNextPage() called
 │   ├─ currentPage += 1 → 2
 │   ├─ loadingStatus = LOADING
-│   └─ await window.api.getPreviousImages({ page: 2, pageSize: 20 })
+│   └─ await window.electronAPI.getPreviousImages({ page: 2, pageSize: 20 })
 │
 ├─► API response arrives
 │   ├─ data: [20 new photos]

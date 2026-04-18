@@ -106,7 +106,7 @@ declare global {
 ├─────────────────────────┤
 │  useInfiniteScroll.ts   │ Lógica - Gerencia paginação
 ├─────────────────────────┤
-│  window.api (IPC)       │ Bridge - Comunica com Electron
+│  window.electronAPI (IPC)       │ Bridge - Comunica com Electron
 ├─────────────────────────┤
 │  photoRepository.js     │ Data - Retorna paginação
 ├─────────────────────────┤
