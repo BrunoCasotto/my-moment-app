@@ -46,11 +46,16 @@ export const useInfiniteScroll = (
       loadingStatus.value = LoadingStatus.LOADING
       error.value = null
 
+      const sanitizedFilters = {
+        search: filters.search,
+        tags: Array.isArray(filters.tags) ? [...filters.tags] : undefined,
+      }
+
       // Chama a API Electron
       const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: currentPage.value + 1,
         pageSize,
-        ...filters,
+        ...sanitizedFilters,
       })
 
       // Normaliza as fotos (isso deve ser feito no backend idealmente)
@@ -85,11 +90,16 @@ export const useInfiniteScroll = (
       items.value = []
       currentFilters.value = filters
 
+      const sanitizedFilters = {
+        search: filters.search,
+        tags: Array.isArray(filters.tags) ? [...filters.tags] : undefined,
+      }
+
       // Chama a API Electron
       const response: PaginatedResponse<any> = await window.electronAPI.getPreviousImages({
         page: 1,
         pageSize,
-        ...filters,
+        ...sanitizedFilters,
       })
 
       // Normaliza as fotos
@@ -124,10 +134,10 @@ export const useInfiniteScroll = (
   /**
    * Setup do Intersection Observer
    */
-  const setupScrollObserver = () => {
+  const setupScrollObserver = (): IntersectionObserver | null => {
     if (!containerRef.value) {
       console.warn('[useInfiniteScroll] Container ref não está atribuído')
-      return
+      return null
     }
 
     const observer = new IntersectionObserver(handleIntersection, {
@@ -148,7 +158,7 @@ export const useInfiniteScroll = (
   }
 
   // Lifecycle
-  let observer: IntersectionObserver | null = null
+  let observer: IntersectionObserver | null | undefined = null
 
   onMounted(async () => {
     // Carrega primeira página

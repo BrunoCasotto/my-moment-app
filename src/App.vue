@@ -135,7 +135,7 @@ const handleSelectedTags = (tags: string[]) => {
 const handleApplyFilters = async () => {
   await loadFirstPage({
     search: searchQuery.value,
-    tags: selectedTags.value,
+    tags: [...selectedTags.value],
   })
 }
 
@@ -144,7 +144,7 @@ const onSelectedFolder = async (folder: string) => {
   await fetchAvailableTags()
   await loadFirstPage({
     search: searchQuery.value,
-    tags: selectedTags.value,
+    tags: [...selectedTags.value],
   })
 }
 

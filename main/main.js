@@ -87,10 +87,12 @@ const onSelectFolder = async () => {
 
 const onGetPreviousImages = async (_event, { page, pageSize, search, tags } = {}) => {
   try {
+    console.log('Buscando fotos com filtros:', { page, pageSize, search, tags });
     const files = await photoRepository.findPaged(page, pageSize, {
       search: search || '',
       tags: Array.isArray(tags) ? tags : [],
     });
+    console.log(files);
     return files;
   } catch (error) {
     console.error('Erro no handler get-previous-images:', error);
