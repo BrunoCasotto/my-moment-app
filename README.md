@@ -1,6 +1,14 @@
 # My Moments - The Digital Curator
 
-Um aplicativo desktop para organizar uma grande quantidade de fotos de forma inteligente e visual, semelhante ao Google Photos. O aplicativo identifica automaticamente fotos e as agrupa por data (dia, mês, ano) com suporte a tags de IA.
+My Moments é um aplicativo desktop de curadoria de fotos que transforma coleções desorganizadas em um catálogo visual profissional. Com layout inspirado em aplicativos de gerenciamento de fotos, ele usa IA para gerar tags, agrupar momentos por data e apresentar as imagens em um grid editorial responsivo.
+
+## 📸 Fotos de exemplo
+
+![Layout de exemplo - Galeria organizada](docs/my_moments_before_tag.png)
+*Interface inicial com seleção de fotos, navegação lateral e cards em grid.*
+
+![Layout de exemplo - Fotos com tags de IA](docs/my_moments_after_tag.png)
+*Exibição profissional de fotos com tags automáticas e organização por momento.*
 
 ## 🎯 Características
 
