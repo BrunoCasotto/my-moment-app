@@ -19,7 +19,7 @@ export class AiScanUsecase {
     this.shouldPause = false;
 
     try {
-      const photos = await photoRepository.findAll();
+      const photos = await photoRepository.findNotTagged();
 
       for (const photo of photos) {
         if (this.shouldPause) break;

@@ -10,6 +10,15 @@ export const photoRepository = {
     });
   },
 
+  findNotTagged() {
+    return new Promise((resolve, reject) => {
+      db.all('SELECT * FROM photos WHERE tags IS NULL ORDER BY takeDate DESC', [], (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows);
+      });
+    });
+  },
+
   saveBatch(photos) {
     return new Promise((resolve, reject) => {
       db.serialize(() => {
@@ -29,8 +38,7 @@ export const photoRepository = {
 
   findPaged(page = 1, pageSize = 20) {
     return new Promise((resolve, reject) => {
-      // Primeiro busca o total de registros
-      db.get('SELECT COUNT(*) as total FROM photos WHERE tags IS NOT NULL AND tags != ""', [], (err, countResult) => {
+      db.get('SELECT COUNT(*) as total FROM photos', [], (err, countResult) => {
         if (err) {
           reject(err);
           return;
@@ -40,7 +48,6 @@ export const photoRepository = {
         const totalPages = Math.ceil(total / pageSize);
         const offset = (page - 1) * pageSize;
 
-        // Depois busca a página específica
         const query = `
           SELECT * FROM photos 
           ORDER BY takeDate DESC 
@@ -53,10 +60,9 @@ export const photoRepository = {
             return;
           }
 
-          // Retorna objeto de paginação formatado
           resolve({
             data: rows || [],
-            page: Math.max(1, page), // Garante que page >= 1
+            page: Math.max(1, page),
             pageSize,
             total,
             totalPages,
@@ -71,12 +77,10 @@ export const photoRepository = {
   async resetPhotos() {
     return new Promise((resolve, reject) => {
       db.serialize(() => {
-        // 1. Deleta todos os registros
         db.run('DELETE FROM photos', (err) => {
           if (err) return reject(err);
         });
 
-        // 3. Compacta o arquivo do banco para economizar espaço
         db.run('VACUUM', (err) => {
           if (err) return reject(err);
           resolve();
